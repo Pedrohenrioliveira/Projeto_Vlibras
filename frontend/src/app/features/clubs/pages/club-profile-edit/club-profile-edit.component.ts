@@ -1,8 +1,8 @@
-
+﻿
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { ClubProfileService, ClubDetails } from '../../services/club-profile.service';
 import { ImageUploadComponent } from '../../../players/components/image-upload/image-upload.component';
 
@@ -15,7 +15,7 @@ import { ImageUploadComponent } from '../../../players/components/image-upload/i
 })
 export class ClubProfileEditComponent implements OnInit {
   // TODO: Obter do auth / login
-  clubeId = localStorage.getItem('loggedClubId') || ''; 
+  clubeId = ''; 
   club!: ClubDetails;
   loading = true;
   error: string | null = null;
@@ -26,10 +26,11 @@ export class ClubProfileEditComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private profileService: ClubProfileService,
-    private router: Router
+    private router: Router, private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
+    this.clubeId = this.route.snapshot.paramMap.get('id') || localStorage.getItem('loggedClubId') || '';
     this.initForm();
     this.loadProfile();
   }
@@ -37,7 +38,7 @@ export class ClubProfileEditComponent implements OnInit {
     this.profileForm = this.fb.group({
       nome: ['', Validators.required],
       cidadeEstado: ['', Validators.required],
-      contato: [''], // Não tem no entity Clube nativamente, mas vamos deixar no form
+      contato: [''], // NÃ£o tem no entity Clube nativamente, mas vamos deixar no form
       anoFundacao: ['', Validators.required],
       ligaCompeticao: ['', Validators.required],
       estadioPrincipal: [''],
@@ -109,7 +110,7 @@ export class ClubProfileEditComponent implements OnInit {
           alert('Erro: ' + res.mensagem);
         }
       },
-      error: () => alert('Erro na comunicação com a API.')
+      error: () => alert('Erro na comunicaÃ§Ã£o com a API.')
     });
   }
 
@@ -117,7 +118,9 @@ export class ClubProfileEditComponent implements OnInit {
     if (confirm('Tem certeza que deseja sair?')) {
       localStorage.removeItem('loggedUserId');
       localStorage.removeItem('userRole');
-      this.router.navigate(['/login']);
+      if (this.router.url.includes('admin')) { this.router.navigate(['/admin/clubs']); } else { this.router.navigate(['/club/profile']); }
     }
   }
 }
+
+

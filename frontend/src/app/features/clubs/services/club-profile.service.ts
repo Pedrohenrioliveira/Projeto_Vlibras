@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -12,6 +12,7 @@ export interface ClubDetails {
   ligaCompeticao: string;
   estadioPrincipal: string | null;
   breveHistoria: string;
+  titulosOficiais?: number;
 }
 
 export interface ApiResponse<T> {
@@ -46,5 +47,9 @@ export class ClubProfileService {
 
   updateEscalacao(id: string, escalacaoJson: string): Observable<ApiResponse<any>> {
     return this.http.put<ApiResponse<any>>(`${this.apiUrl}/${id}/escalacao`, { escalacaoJson });
+  }
+
+  deleteClub(id: string): Observable<ApiResponse<any>> {
+    return this.http.delete<ApiResponse<any>>(`${this.apiUrl}/${id}`);
   }
 }

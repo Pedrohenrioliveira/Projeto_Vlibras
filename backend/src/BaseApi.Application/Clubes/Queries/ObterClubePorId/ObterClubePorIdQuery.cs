@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using System;
 
 namespace BaseApi.Application.Clubes.Queries.ObterClubePorId;
@@ -7,6 +7,7 @@ public record ObterClubePorIdQuery(Guid Id) : IRequest<ClubeDetalheDto>;
 
 public record ClubeDetalheDto(
     Guid Id,
+    Guid UsuarioId,
     string CaminhoEscudo,
     string Nome,
     int AnoFundacao,
@@ -14,6 +15,8 @@ public record ClubeDetalheDto(
     string LigaCompeticao,
     string? EstadioPrincipal,
     string BreveHistoria,
+    int TitulosOficiais,
     DateTime CriadoEm,
     DateTime AtualizadoEm
 );
+

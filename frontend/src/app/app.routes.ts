@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+﻿import { Routes } from '@angular/router';
 import { PlayerLayoutComponent } from './core/layout/player-layout/player-layout.component';
 
 import { ClubLayoutComponent } from './core/layout/club-layout/club-layout.component';
@@ -8,6 +8,10 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./features/auth/pages/login/login.component').then(m => m.LoginComponent)
+  },
+  {
+    path: 'admin/login',
+    loadComponent: () => import('./features/admin/pages/login/admin-login.component').then(m => m.AdminLoginComponent)
   },
   {
     path: 'club',
@@ -39,6 +43,10 @@ export const routes: Routes = [
       },
       {
         path: 'profile',
+        loadComponent: () => import('./features/clubs/pages/club-profile-view/club-profile-view.component').then(m => m.ClubProfileViewComponent)
+      },
+      {
+        path: 'profile/edit',
         loadComponent: () => import('./features/clubs/pages/club-profile-edit/club-profile-edit.component').then(m => m.ClubProfileEditComponent)
       },
       {
@@ -70,6 +78,10 @@ export const routes: Routes = [
       },
       {
         path: 'profile',
+        loadComponent: () => import('./features/players/pages/player-profile-view/player-profile-view.component').then(m => m.PlayerProfileViewComponent)
+      },
+      {
+        path: 'profile/edit',
         loadComponent: () => import('./features/players/pages/player-profile-edit/player-profile-edit.component').then(m => m.PlayerProfileEditComponent)
       },
       {
@@ -79,6 +91,10 @@ export const routes: Routes = [
       {
         path: 'club-requests',
         loadComponent: () => import('./features/club-requests/pages/request-list/request-list.component').then(m => m.RequestListComponent)
+      },
+      {
+        path: 'club/:id',
+        loadComponent: () => import('./features/clubs/pages/club-profile-view/club-profile-view.component').then(m => m.ClubProfileViewComponent)
       },
       {
         path: '',
@@ -92,6 +108,26 @@ export const routes: Routes = [
     component: AdminLayoutComponent,
     children: [
       {
+        path: 'dashboard',
+        loadComponent: () => import('./features/admin/pages/dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent)
+      },
+      {
+        path: 'clubs',
+        loadComponent: () => import('./features/admin/pages/manage-clubs/admin-clubs.component').then(m => m.AdminClubsComponent)
+      },
+      {
+        path: 'clubs/edit/:id',
+        loadComponent: () => import('./features/admin/pages/manage-clubs/admin-club-edit.component').then(m => m.AdminClubEditComponent)
+      },
+      {
+        path: 'players',
+        loadComponent: () => import('./features/admin/pages/manage-players/admin-players.component').then(m => m.AdminPlayersComponent)
+      },
+      {
+        path: 'players/edit/:id',
+        loadComponent: () => import('./features/admin/pages/manage-players/admin-player-edit.component').then(m => m.AdminPlayerEditComponent)
+      },
+      {
         path: 'tournaments',
         loadComponent: () => import('./features/clubs/pages/club-tournaments/club-tournaments.component').then(m => m.ClubTournamentsComponent)
       },
@@ -101,7 +137,7 @@ export const routes: Routes = [
       },
       {
         path: '',
-        redirectTo: 'tournaments',
+        redirectTo: 'dashboard',
         pathMatch: 'full'
       }
     ]
@@ -124,3 +160,6 @@ export const routes: Routes = [
     redirectTo: ''
   }
 ];
+
+
+

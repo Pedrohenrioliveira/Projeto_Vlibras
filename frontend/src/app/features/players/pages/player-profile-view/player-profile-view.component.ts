@@ -3,6 +3,8 @@ import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { PlayerApiService } from '../../../../core/infrastructure/api/player-api.service';
 import { PlayerResponseData } from '../../../../core/infrastructure/api/dtos/player.dto';
+import { FeedApiService } from '../../../../core/infrastructure/api/feed-api.service';
+import { PostagemDto } from '../../../../core/infrastructure/api/dtos/feed.dto';
 
 @Component({
   selector: 'app-player-profile-view',
@@ -13,18 +15,30 @@ import { PlayerResponseData } from '../../../../core/infrastructure/api/dtos/pla
 })
 export class PlayerProfileViewComponent implements OnInit {
   player: PlayerResponseData | null = null;
+  postagens: PostagemDto[] = [];
   loading = true;
   error = '';
+  isOwner = false;
+  perfilId = '';
 
   constructor(
     private route: ActivatedRoute,
     private playerApi: PlayerApiService,
+    private feedApi: FeedApiService,
     private location: Location
   ) {}
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
+    let id = this.route.snapshot.paramMap.get('id');
+    const loggedUserId = localStorage.getItem('loggedUserId');
+    
+    if (!id) {
+      id = loggedUserId;
+    }
+
     if (id) {
+      this.perfilId = id;
+      this.isOwner = loggedUserId === id;
       this.carregarJogador(id);
     } else {
       this.error = 'ID do jogador não fornecido.';
@@ -35,16 +49,56 @@ export class PlayerProfileViewComponent implements OnInit {
   carregarJogador(id: string): void {
     this.loading = true;
     this.playerApi.getPlayerById(id).subscribe({
-      next: (data) => {
+      next: (data: PlayerResponseData) => {
         this.player = data;
-        this.loading = false;
+        this.carregarFeed(id);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error = 'Não foi possível carregar o perfil do jogador.';
         this.loading = false;
         console.error(err);
       }
     });
+  }
+
+  carregarFeed(perfilId: string): void {
+    this.feedApi.obterPostagens(perfilId).subscribe({
+      next: (res) => {
+        if (res.ok) {
+          this.postagens = res.dados;
+        }
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Erro ao carregar o feed', err);
+        this.loading = false;
+      }
+    });
+  }
+
+  onFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      const descricao = prompt('Digite uma legenda (opcional):') || '';
+
+      this.loading = true;
+      this.feedApi.adicionarPostagem({
+        perfilId: this.perfilId,
+        foto: file,
+        descricao: descricao
+      }).subscribe({
+        next: (res) => {
+          if (res.ok) {
+            this.carregarFeed(this.perfilId);
+          }
+        },
+        error: (err) => {
+          console.error('Erro ao postar foto', err);
+          alert(`Erro ao realizar a postagem. Detalhes: ${err?.error?.mensagem || err?.message || 'Erro desconhecido'}`);
+          this.loading = false;
+        }
+      });
+    }
   }
 
   voltar(): void {

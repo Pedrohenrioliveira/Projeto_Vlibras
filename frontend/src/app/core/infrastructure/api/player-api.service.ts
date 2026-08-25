@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { PlayerCreateRequest, PlayerResponseData, RespostaApi } from './dtos/player.dto';
@@ -7,7 +7,7 @@ import { PlayerCreateRequest, PlayerResponseData, RespostaApi } from './dtos/pla
   providedIn: 'root'
 })
 export class PlayerApiService {
-  private apiUrl = 'http://localhost:5000/api/jogadores'; // URL do backend C#
+  private apiUrl = 'http://localhost:5000/api/jogadores';
 
   constructor(private http: HttpClient) {}
 
@@ -53,8 +53,17 @@ export class PlayerApiService {
         if (!response.ok) {
           throw new Error(response.mensagem || 'Falha ao listar jogadores.');
         }
-        // O backend retorna um ResultadoPaginado com a propriedade "itens" ou semelhante
         return response.dados?.itens || [];
+      })
+    );
+  }
+
+  deletePlayer(id: string): Observable<void> {
+    return this.http.delete<RespostaApi<any>>(`${this.apiUrl}/${id}`).pipe(
+      map(response => {
+        if (!response.ok) {
+          throw new Error(response.mensagem || 'Falha ao excluir jogador.');
+        }
       })
     );
   }

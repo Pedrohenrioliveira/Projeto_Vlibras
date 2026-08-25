@@ -1,4 +1,4 @@
-using BaseApi.Application.Comum.Modelos;
+﻿using BaseApi.Application.Comum.Modelos;
 using BaseApi.Application.Usuarios.Commands.AtualizarUsuario;
 using BaseApi.Application.Usuarios.Commands.CriarUsuario;
 using BaseApi.Application.Usuarios.Commands.ExcluirUsuario;
@@ -13,7 +13,7 @@ namespace BaseApi.API.Controllers;
 
 /// <summary>
 /// ============================================================
-/// CRUD COMPLETO DE USUÁRIOS — USE COMO EXEMPLO PARA OUTROS CRUDs
+/// CRUD COMPLETO DE USUÃRIOS â€” USE COMO EXEMPLO PARA OUTROS CRUDs
 /// ============================================================
 ///
 /// Para criar um CRUD para outra entidade (ex: Produto), siga este modelo:
@@ -30,7 +30,7 @@ namespace BaseApi.API.Controllers;
 ///  10. Infrastructure:  Registre em DependencyInjection.cs
 ///  11. API:             Crie Controllers/ProdutosController.cs (baseado neste arquivo)
 ///
-/// Todos os endpoints exigem autenticação JWT exceto onde marcado como [AllowAnonymous].
+/// Todos os endpoints exigem autenticaÃ§Ã£o JWT exceto onde marcado como [AllowAnonymous].
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
@@ -42,7 +42,7 @@ public class UsuariosController(IMediator mediator) : ControllerBase
     // GET /api/usuarios?pagina=1&tamanhoPagina=10&busca=joao
     // =========================================================
     /// <summary>
-    /// Lista usuários com paginação e busca por nome ou e-mail.
+    /// Lista usuÃ¡rios com paginaÃ§Ã£o e busca por nome ou e-mail.
     /// Restrito a Admin e Gerente.
     /// </summary>
     [HttpGet]
@@ -54,7 +54,7 @@ public class UsuariosController(IMediator mediator) : ControllerBase
         [FromQuery] string? busca = null,
         CancellationToken ct = default)
     {
-        // Envia a Query para o MediatR → ListarUsuariosHandler
+        // Envia a Query para o MediatR â†’ ListarUsuariosHandler
         var resultado = await mediator.Send(new ListarUsuariosQuery(pagina, tamanhoPagina, busca), ct);
         return Ok(RespostaApi<ResultadoPaginado<UsuarioListaDto>>.Sucesso(resultado));
     }
@@ -63,7 +63,7 @@ public class UsuariosController(IMediator mediator) : ControllerBase
     // GET /api/usuarios/{id}
     // =========================================================
     /// <summary>
-    /// Obtém os detalhes de um usuário pelo Id.
+    /// ObtÃ©m os detalhes de um usuÃ¡rio pelo Id.
     /// </summary>
     [HttpGet("{id:guid}")]
     [Authorize(Roles = $"{NomePerfil.Admin},{NomePerfil.Gerente}")]
@@ -79,20 +79,20 @@ public class UsuariosController(IMediator mediator) : ControllerBase
     // POST /api/usuarios
     // =========================================================
     /// <summary>
-    /// Cria um novo usuário no sistema.
-    /// Apenas Admin pode criar usuários.
+    /// Cria um novo usuÃ¡rio no sistema.
+    /// Apenas Admin pode criar usuÃ¡rios.
     /// </summary>
     /// <remarks>
     /// Exemplo de body:
     ///
     ///     {
-    ///       "nomeCompleto": "João da Silva",
+    ///       "nomeCompleto": "JoÃ£o da Silva",
     ///       "email": "joao@exemplo.com",
     ///       "senha": "Senha@123",
     ///       "perfilId": 3
     ///     }
     ///
-    /// PerfilId: 1=Admin, 2=Gerente, 3=Usuário
+    /// PerfilId: 1=Admin, 2=Gerente, 3=UsuÃ¡rio
     /// </remarks>
     [HttpPost]
     [Authorize(Roles = NomePerfil.Admin)]
@@ -100,21 +100,21 @@ public class UsuariosController(IMediator mediator) : ControllerBase
     [ProducesResponseType(typeof(RespostaApi), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Criar([FromBody] CriarUsuarioCommand command, CancellationToken ct)
     {
-        // Envia o Command para o MediatR → CriarUsuarioHandler
+        // Envia o Command para o MediatR â†’ CriarUsuarioHandler
         var resultado = await mediator.Send(command, ct);
 
         // Retorna 201 Created com o header Location apontando para o novo recurso
         return CreatedAtAction(
             nameof(ObterPorId),
             new { id = resultado.Id },
-            RespostaApi<CriarUsuarioResposta>.Sucesso(resultado, "Usuário criado com sucesso!"));
+            RespostaApi<CriarUsuarioResposta>.Sucesso(resultado, "UsuÃ¡rio criado com sucesso!"));
     }
 
     // =========================================================
     // PUT /api/usuarios/{id}
     // =========================================================
     /// <summary>
-    /// Atualiza os dados de um usuário existente.
+    /// Atualiza os dados de um usuÃ¡rio existente.
     /// Apenas Admin pode atualizar.
     /// </summary>
     [HttpPut("{id:guid}")]
@@ -127,14 +127,14 @@ public class UsuariosController(IMediator mediator) : ControllerBase
         // Combina o Id da rota com os dados do body no Command
         var command = new AtualizarUsuarioCommand(id, request.NomeCompleto, request.Email, request.PerfilId, request.Ativo);
         await mediator.Send(command, ct);
-        return Ok(RespostaApi.Sucesso("Usuário atualizado com sucesso!"));
+        return Ok(RespostaApi.Sucesso("UsuÃ¡rio atualizado com sucesso!"));
     }
 
     // =========================================================
     // DELETE /api/usuarios/{id}
     // =========================================================
     /// <summary>
-    /// Remove um usuário permanentemente.
+    /// Remove um usuÃ¡rio permanentemente.
     /// Apenas Admin pode excluir.
     /// </summary>
     [HttpDelete("{id:guid}")]
@@ -146,9 +146,18 @@ public class UsuariosController(IMediator mediator) : ControllerBase
         await mediator.Send(new ExcluirUsuarioCommand(id), ct);
         return Ok(RespostaApi.Sucesso("Usuário excluído com sucesso!"));
     }
+
+    [HttpPut("{id:guid}/senha")]
+    [Authorize(Roles = NomePerfil.Admin)]
+    public async Task<IActionResult> AlterarSenhaAdmin(Guid id, [FromBody] AlterarSenhaAdminRequest request, CancellationToken ct)
+    {
+        await mediator.Send(new BaseApi.Application.Usuarios.Commands.AlterarSenhaAdmin.AlterarSenhaAdminCommand(id, request.NovaSenha), ct);
+        return Ok(RespostaApi.Sucesso("Senha alterada pelo admin com sucesso!"));
+    }
 }
 
-// DTO local para o request de atualização (separa os dados do body do Id da rota)
+public record AlterarSenhaAdminRequest(string NovaSenha);
+
 public record AtualizarUsuarioRequest(
     string NomeCompleto,
     string Email,

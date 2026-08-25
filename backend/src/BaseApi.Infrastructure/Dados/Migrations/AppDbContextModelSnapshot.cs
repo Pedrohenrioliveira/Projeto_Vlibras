@@ -46,6 +46,9 @@ namespace BaseApi.Infrastructure.Dados.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
+                    b.Property<Guid?>("ClubeCampeaoId")
+                        .HasColumnType("char(36)");
+
                     b.Property<DateTime>("CriadoEm")
                         .HasColumnType("datetime(6)");
 
@@ -85,17 +88,19 @@ namespace BaseApi.Infrastructure.Dados.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ClubeCampeaoId");
+
                     b.ToTable("Campeonatos", (string)null);
 
                     b.HasData(
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111111"),
-                            AtualizadoEm = new DateTime(2026, 8, 7, 0, 12, 13, 881, DateTimeKind.Utc).AddTicks(9403),
+                            AtualizadoEm = new DateTime(2026, 8, 11, 23, 12, 20, 569, DateTimeKind.Utc).AddTicks(1652),
                             CaminhoImagemCampo = "",
                             CaminhoLogo = "assets/campeonato1.jpg",
                             ChavePix = "",
-                            CriadoEm = new DateTime(2026, 8, 7, 0, 12, 13, 881, DateTimeKind.Utc).AddTicks(9398),
+                            CriadoEm = new DateTime(2026, 8, 11, 23, 12, 20, 569, DateTimeKind.Utc).AddTicks(1647),
                             DataFim = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             DataInicio = new DateTime(2026, 8, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Descricao = "",
@@ -109,11 +114,11 @@ namespace BaseApi.Infrastructure.Dados.Migrations
                         new
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
-                            AtualizadoEm = new DateTime(2026, 8, 7, 0, 12, 13, 881, DateTimeKind.Utc).AddTicks(9427),
+                            AtualizadoEm = new DateTime(2026, 8, 11, 23, 12, 20, 569, DateTimeKind.Utc).AddTicks(1669),
                             CaminhoImagemCampo = "",
                             CaminhoLogo = "assets/campeonato2.jpg",
                             ChavePix = "",
-                            CriadoEm = new DateTime(2026, 8, 7, 0, 12, 13, 881, DateTimeKind.Utc).AddTicks(9427),
+                            CriadoEm = new DateTime(2026, 8, 11, 23, 12, 20, 569, DateTimeKind.Utc).AddTicks(1668),
                             DataFim = new DateTime(2026, 10, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             DataInicio = new DateTime(2026, 5, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Descricao = "",
@@ -127,11 +132,11 @@ namespace BaseApi.Infrastructure.Dados.Migrations
                         new
                         {
                             Id = new Guid("33333333-3333-3333-3333-333333333333"),
-                            AtualizadoEm = new DateTime(2026, 8, 7, 0, 12, 13, 881, DateTimeKind.Utc).AddTicks(9430),
+                            AtualizadoEm = new DateTime(2026, 8, 11, 23, 12, 20, 569, DateTimeKind.Utc).AddTicks(1672),
                             CaminhoImagemCampo = "",
                             CaminhoLogo = "assets/campeonato3.jpg",
                             ChavePix = "",
-                            CriadoEm = new DateTime(2026, 8, 7, 0, 12, 13, 881, DateTimeKind.Utc).AddTicks(9430),
+                            CriadoEm = new DateTime(2026, 8, 11, 23, 12, 20, 569, DateTimeKind.Utc).AddTicks(1672),
                             DataFim = new DateTime(2025, 8, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             DataInicio = new DateTime(2025, 6, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Descricao = "",
@@ -270,11 +275,11 @@ namespace BaseApi.Infrastructure.Dados.Migrations
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111111"),
                             AnoFundacao = 1990,
-                            AtualizadoEm = new DateTime(2026, 8, 7, 0, 12, 13, 881, DateTimeKind.Utc).AddTicks(9520),
+                            AtualizadoEm = new DateTime(2026, 8, 11, 23, 12, 20, 569, DateTimeKind.Utc).AddTicks(1743),
                             BreveHistoria = "Um clube criado para testes.",
                             CaminhoEscudo = "https://robohash.org/clube1?set=set1",
                             CidadeEstado = "São Paulo / SP",
-                            CriadoEm = new DateTime(2026, 8, 7, 0, 12, 13, 881, DateTimeKind.Utc).AddTicks(9519),
+                            CriadoEm = new DateTime(2026, 8, 11, 23, 12, 20, 569, DateTimeKind.Utc).AddTicks(1743),
                             LigaCompeticao = "Série A",
                             Nome = "Clube Atlético Teste",
                             UsuarioId = new Guid("00000000-0000-0000-0000-000000000001")
@@ -397,10 +402,10 @@ namespace BaseApi.Infrastructure.Dados.Migrations
                         {
                             Id = new Guid("00000000-0000-0000-0000-000000000001"),
                             Altura = 180,
-                            AtualizadoEm = new DateTime(2026, 8, 7, 0, 12, 13, 881, DateTimeKind.Utc).AddTicks(9471),
+                            AtualizadoEm = new DateTime(2026, 8, 11, 23, 12, 20, 569, DateTimeKind.Utc).AddTicks(1713),
                             BioHistorico = "Jogador de teste do sistema.",
                             CaminhoFoto = "https://robohash.org/pedro?set=set5",
-                            CriadoEm = new DateTime(2026, 8, 7, 0, 12, 13, 881, DateTimeKind.Utc).AddTicks(9471),
+                            CriadoEm = new DateTime(2026, 8, 11, 23, 12, 20, 569, DateTimeKind.Utc).AddTicks(1713),
                             DataNascimento = new DateTime(2000, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             NomeCompleto = "Pedro Oliveira (Teste)",
                             PePreferencial = 3,
@@ -515,6 +520,40 @@ namespace BaseApi.Infrastructure.Dados.Migrations
                             Descricao = "Perfil de acesso para Clubes",
                             Nome = "Clube"
                         });
+                });
+
+            modelBuilder.Entity("BaseApi.Domain.Entidades.Postagem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("CaminhoFoto")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<Guid?>("ClubeId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("DataPostagem")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<Guid?>("JogadorId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClubeId");
+
+                    b.HasIndex("JogadorId");
+
+                    b.ToTable("Postagens", (string)null);
                 });
 
             modelBuilder.Entity("BaseApi.Domain.Entidades.Rodada", b =>
@@ -665,8 +704,17 @@ namespace BaseApi.Infrastructure.Dados.Migrations
                             NomeCompleto = "Administrador do Sistema",
                             NomeUsuario = "admin",
                             PerfilId = 1,
-                            SenhaHash = "$2a$11$G9Zh7bfSLCehYlsdNq1/1u.BQx/LJCcb8pAmfzlsm8M1JRiWOhCW6"
+                            SenhaHash = "$2a$11$ApOE/jB8WocUtZlV34wVeOzxO3z0eP99w2TW9V9osaOfftetsGuAO"
                         });
+                });
+
+            modelBuilder.Entity("BaseApi.Domain.Entidades.Campeonato", b =>
+                {
+                    b.HasOne("BaseApi.Domain.Entidades.Clube", "ClubeCampeao")
+                        .WithMany()
+                        .HasForeignKey("ClubeCampeaoId");
+
+                    b.Navigation("ClubeCampeao");
                 });
 
             modelBuilder.Entity("BaseApi.Domain.Entidades.Classificacao", b =>
@@ -761,6 +809,23 @@ namespace BaseApi.Infrastructure.Dados.Migrations
                     b.Navigation("ClubeVisitante");
 
                     b.Navigation("Rodada");
+                });
+
+            modelBuilder.Entity("BaseApi.Domain.Entidades.Postagem", b =>
+                {
+                    b.HasOne("BaseApi.Domain.Entidades.Clube", "Clube")
+                        .WithMany()
+                        .HasForeignKey("ClubeId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("BaseApi.Domain.Entidades.Jogador", "Jogador")
+                        .WithMany()
+                        .HasForeignKey("JogadorId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Clube");
+
+                    b.Navigation("Jogador");
                 });
 
             modelBuilder.Entity("BaseApi.Domain.Entidades.Rodada", b =>
