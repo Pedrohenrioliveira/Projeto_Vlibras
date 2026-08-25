@@ -1,10 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { PlayerApiService } from '../../../../core/infrastructure/api/player-api.service';
 import { PlayerResponseData } from '../../../../core/infrastructure/api/dtos/player.dto';
 import { FeedApiService } from '../../../../core/infrastructure/api/feed-api.service';
 import { PostagemDto } from '../../../../core/infrastructure/api/dtos/feed.dto';
+import { ClubRequestService } from '../../../club-requests/services/club-request.service';
+import { AuthService } from '../../../auth/services/auth.service';
 
 @Component({
   selector: 'app-player-profile-view',
@@ -25,7 +27,9 @@ export class PlayerProfileViewComponent implements OnInit {
     private route: ActivatedRoute,
     private playerApi: PlayerApiService,
     private feedApi: FeedApiService,
-    private location: Location
+    private requestService: ClubRequestService,
+    private authService: AuthService,
+    private location: Location, private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -103,6 +107,37 @@ export class PlayerProfileViewComponent implements OnInit {
 
   voltar(): void {
     this.location.back();
+  }
+
+  editarPerfil() {
+    this.router.navigate(['/player/profile/edit']);
+  }
+
+  conviteEnviado = false;
+
+  convidar() {
+    const clubId = localStorage.getItem('loggedClubId');
+    if (!clubId || !this.perfilId) {
+      alert('Erro: ID do Clube ou Jogador não encontrado. Você está logado como Clube?');
+      return;
+    }
+
+    this.requestService.createRequest(this.perfilId, clubId, 'Gostariamos que você fizesse um teste no nosso clube!').subscribe({
+      next: (res) => {
+        if (res.ok) {
+          this.conviteEnviado = true;
+          alert('Convite enviado com sucesso! O jogador receberá a notificação.');
+        } else {
+          alert('Aviso: ' + res.mensagem);
+        }
+      },
+      error: () => alert('Erro ao enviar o convite.')
+    });
+  }
+
+  sair() {
+    this.authService.logout();
+    this.router.navigate(['/login']);
   }
 
   getPosicaoNome(idPosicao: number | undefined | null): string {

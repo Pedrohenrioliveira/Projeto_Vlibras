@@ -21,38 +21,40 @@
 
   <div *ngIf="!loading && filteredRequests.length > 0" class="requests-list fade-in">
     <div *ngFor="let req of filteredRequests" class="request-card">
-      <div class="player-avatar-wrapper">
-        <img *ngIf="req.caminhoFotoJogador" [src]="req.caminhoFotoJogador" alt="{{ req.nomeJogador }}" class="player-avatar">
-        <div *ngIf="!req.caminhoFotoJogador" class="default-avatar">
-          {{ req.nomeJogador ? req.nomeJogador.charAt(0) : 'J' }}
+      <div style="display: flex; align-items: center; gap: 16px; width: 100%;">
+        <div class="player-avatar-wrapper">
+          <img *ngIf="req.caminhoFotoJogador" [src]="req.caminhoFotoJogador" alt="{{ req.nomeJogador }}" class="player-avatar">
+          <div *ngIf="!req.caminhoFotoJogador" class="default-avatar">
+            {{ req.nomeJogador ? req.nomeJogador.charAt(0) : 'J' }}
+          </div>
+        </div>
+
+        <div class="request-content">
+          <h3 class="player-name">
+            {{ req.nomeJogador }}
+          </h3>
+          <p class="request-date">Recebido em {{ req.dataSolicitacao | date:'dd/MM/yyyy' }}</p>
+          <p class="request-message" *ngIf="req.mensagem">"{{ req.mensagem }}"</p>
+        </div>
+
+        <div class="status-badge" *ngIf="req.status !== 1" [ngClass]="getStatusClass(req.status)">
+          {{ getStatusName(req.status) }}
         </div>
       </div>
 
-      <div class="request-content">
-        <h3 class="player-name">
-          {{ req.nomeJogador }}
-          <button class="btn-perfil-sm" (click)="verPerfilJogador(req.jogadorId)">Ver Perfil</button>
-        </h3>
-        <p class="request-date">Recebido em {{ req.dataSolicitacao | date:'dd/MM/yyyy' }}</p>
-        <p class="request-message" *ngIf="req.mensagem">"{{ req.mensagem }}"</p>
-      </div>
-
-      <div class="request-actions" *ngIf="req.status === 1">
-        <button class="action-btn accept-btn" (click)="acceptRequest(req.id)" aria-label="Aceitar">
+      <div class="request-actions" *ngIf="req.status === 1" style="width: 100%;">
+        <button class="action-btn accept-btn" (click)="acceptRequest(req.id)" aria-label="Aceitar" style="flex: 1;">
           ✅ Aceitar
         </button>
-        <button class="action-btn reject-btn" (click)="rejectRequest(req.id)" aria-label="Recusar">
+        <button class="action-btn reject-btn" (click)="rejectRequest(req.id)" aria-label="Recusar" style="flex: 1;">
           ❌ Rejeitar
         </button>
-      </div>
-      <div class="status-badge" *ngIf="req.status !== 1" [ngClass]="getStatusClass(req.status)">
-        {{ getStatusName(req.status) }}
       </div>
     </div>
   </div>
 </div>
 
-<!-- Modal de Perfil do Jogador -->
+
 <div class="modal-overlay" *ngIf="selectedPlayer" (click)="fecharPerfil()">
   <div class="modal-content" (click)="$event.stopPropagation()">
     <button class="close-btn" (click)="fecharPerfil()">&times;</button>

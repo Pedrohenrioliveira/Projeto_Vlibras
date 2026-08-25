@@ -1,7 +1,7 @@
 <div class="tournaments-container">
   
   <div class="header-actions">
-    <button class="action-btn dark-btn" (click)="toggleForm()" *ngIf="isAdmin">
+    <button class="admin-btn admin-btn-primary" (click)="toggleForm()" *ngIf="isAdmin">
       {{ showForm ? 'Voltar para Lista' : '+ Novo Campeonato' }}
     </button>
   </div>
@@ -115,7 +115,7 @@
         <div class="card-actions">
           <!-- Flow for Clubs -->
           <ng-container *ngIf="!isAdmin">
-            <button class="action-btn dark-btn" (click)="abrirModalInscricao(camp)" *ngIf="camp.status === 1 && getInscricaoStatus(camp.id) === null && camp.vagasDisponiveis > 0">
+            <button class="admin-btn admin-btn-primary" (click)="abrirModalInscricao(camp)" *ngIf="camp.status === 1 && getInscricaoStatus(camp.id) === null && camp.vagasDisponiveis > 0">
               Inscrever Meu Clube
             </button>
             <div *ngIf="camp.status === 1 && getInscricaoStatus(camp.id) === null && camp.vagasDisponiveis <= 0" style="text-align: center; color: #ff4757; font-weight: 600; padding: 10px;">
@@ -137,11 +137,11 @@
           
           <!-- Admin actions -->
           <div class="admin-actions" *ngIf="isAdmin">
-            <button class="action-btn outline-btn" (click)="prepararEdicao(camp)">Editar</button>
-            <button class="action-btn danger-btn" (click)="excluirCampeonato(camp.id)">Excluir</button>
+            <button class="admin-btn admin-btn-outline" (click)="prepararEdicao(camp)">Editar</button>
+            <button class="admin-btn admin-btn-danger" (click)="excluirCampeonato(camp.id)">Excluir</button>
           </div>
 
-          <button class="action-btn light-btn" [routerLink]="isAdmin ? ['/admin/tournaments', camp.id] : ['/club/tournaments', camp.id]">
+          <button class="admin-btn admin-btn-outline" [routerLink]="isAdmin ? ['/admin/tournaments', camp.id] : ['/club/tournaments', camp.id]">
             Ver Detalhes do Torneio
           </button>
         </div>
@@ -181,29 +181,18 @@
             <input type="text" [(ngModel)]="telefoneResponsavel" name="respTel" placeholder="Ex: (11) 99999-9999">
           </div>
         </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label>Foto/Cópia da Identidade</label>
-            <input type="file" (change)="onFileSelected($event, 'documento')" accept="image/*,.pdf" style="padding: 8px;">
-          </div>
-          <div class="form-group">
-            <label>Comprovante de Pagamento</label>
-            <input type="file" (change)="onFileSelected($event, 'comprovante')" accept="image/*,.pdf" style="padding: 8px;">
-          </div>
-        </div>
       </form>
 
       <div class="checkbox-group">
         <input type="checkbox" id="aceiteRegulamento" [(ngModel)]="aceitouRegulamento">
         <label for="aceiteRegulamento">
-          Declaro ter lido e aceito o Regulamento do Campeonato, assumo a responsabilidade pelos atletas e certifico a veracidade do comprovante.
+          Declaro ter lido e aceito o Regulamento do Campeonato e assumo a responsabilidade por todos os atletas inscritos.
         </label>
       </div>
 
       <div class="modal-actions">
-        <button class="action-btn light-btn" style="flex: 1;" (click)="fecharModalInscricao()">Cancelar</button>
-        <button class="action-btn dark-btn" style="flex: 2;" (click)="inscreverClube()">Confirmar Inscrição</button>
+        <button class="admin-btn admin-btn-outline" style="flex: 1;" (click)="fecharModalInscricao()">Cancelar</button>
+        <button class="admin-btn admin-btn-primary" style="flex: 2;" (click)="inscreverClube()">Confirmar Inscrição</button>
       </div>
     </div>
   </div>

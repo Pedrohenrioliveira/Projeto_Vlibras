@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+﻿import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -58,7 +58,7 @@ export class ClubRegisterComponent {
       cidadeEstado: formValue.cidadeEstado,
       email: formValue.email,
       senha: formValue.senha,
-      ligaCompeticao: '',
+      ligaCompeticao: 'Não informada',
       estadioPrincipal: formValue.estadio || null,
       breveHistoria: `Contato: ${formValue.contato}\n\n${formValue.historia}`
     };

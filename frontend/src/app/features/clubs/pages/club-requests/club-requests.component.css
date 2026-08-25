@@ -68,7 +68,8 @@
   border: 1px solid var(--border-color);
   padding: 16px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: 16px;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 4px 12px rgba(0,0,0,0.02);
@@ -136,20 +137,28 @@
 }
 
 .action-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  padding: 8px 16px;
+  border-radius: var(--border-radius-pill);
   border: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   cursor: pointer;
-  transition: all 0.2s;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.2s ease;
 }
 
 .accept-btn {
   background-color: var(--primary-dark-green);
   color: white;
+}
+
+.accept-btn:hover {
+  background-color: var(--primary-light-green);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
 
 .status-badge.accepted {
@@ -249,13 +258,17 @@
 }
 
 .reject-btn {
-  background-color: #F0F0F0;
-  color: var(--text-muted);
+  background-color: #F8F9FA;
+  color: var(--text-dark);
+  border: 1px solid #E0E0E0;
 }
 
 .reject-btn:hover {
-  background-color: #EAEAEA;
-  color: var(--text-dark);
+  background-color: #FCE8E8;
+  color: #D32F2F;
+  border-color: #FCE8E8;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
 
 .status-badge {

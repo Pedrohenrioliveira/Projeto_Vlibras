@@ -70,4 +70,21 @@ export class RequestListComponent implements OnInit {
       default: return '';
     }
   }
+
+  responderConvite(req: ClubRequest, novoStatus: number): void {
+    if (!confirm(`Tem certeza que deseja ${novoStatus === 2 ? 'Aceitar' : 'Recusar'} esta solicitaÃ§Ã£o?`)) return;
+
+    this.requestService.updateStatus(req.id, novoStatus).subscribe({
+      next: (res) => {
+        if (res.ok) {
+          req.status = novoStatus;
+          alert(`SolicitaÃ§Ã£o ${novoStatus === 2 ? 'aceita' : 'recusada'} com sucesso!`);
+          this.loadRequests();
+        } else {
+          alert('Erro: ' + res.mensagem);
+        }
+      },
+      error: () => alert('Erro de comunicaÃ§Ã£o ao atualizar o status.')
+    });
+  }
 }

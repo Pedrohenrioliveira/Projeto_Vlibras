@@ -1,4 +1,4 @@
-Ôªøimport { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -17,7 +17,7 @@ const API_URL = 'http://localhost:5000/api';
           <h1 class="page-title">Editar Clube</h1>
           <p class="page-subtitle">Modifique os dados da conta (e-mail, senha) e do perfil do clube.</p>
         </div>
-        <button class="btn-voltar" (click)="voltar()">Voltar</button>
+        <button class="admin-btn admin-btn-outline" (click)="voltar()">Voltar</button>
       </div>
 
       <div class="loading-state" *ngIf="loading">Carregando dados...</div>
@@ -30,7 +30,7 @@ const API_URL = 'http://localhost:5000/api';
           <h2 class="card-title">Dados da Conta (Sistema)</h2>
           <form [formGroup]="accountForm" (ngSubmit)="salvarConta()">
             <div class="form-group">
-              <label>Nome do Respons√°vel / Clube</label>
+              <label>Nome do Respons·vel / Clube</label>
               <input type="text" formControlName="nomeCompleto" class="form-control">
             </div>
             <div class="form-group">
@@ -41,11 +41,11 @@ const API_URL = 'http://localhost:5000/api';
             <hr class="divider">
             <h3 class="card-subtitle">Redefinir Senha</h3>
             <div class="form-group">
-              <label>Nova Senha (deixe em branco para n√£o alterar)</label>
+              <label>Nova Senha (deixe em branco para n„o alterar)</label>
               <input type="password" formControlName="novaSenha" class="form-control" placeholder="Nova senha...">
             </div>
             
-            <button type="submit" class="btn-primary mt-3" [disabled]="accountForm.invalid">Salvar Conta</button>
+            <button type="submit" class="admin-btn admin-btn-primary mt-3" [disabled]="accountForm.invalid">Salvar Conta</button>
           </form>
         </div>
 
@@ -58,7 +58,7 @@ const API_URL = 'http://localhost:5000/api';
               <input type="text" formControlName="nome" class="form-control">
             </div>
             <div class="form-group">
-              <label>Ano de Funda√ß√£o</label>
+              <label>Ano de FundaÁ„o</label>
               <input type="number" formControlName="anoFundacao" class="form-control">
             </div>
             <div class="form-group">
@@ -66,11 +66,11 @@ const API_URL = 'http://localhost:5000/api';
               <input type="text" formControlName="cidadeEstado" class="form-control">
             </div>
             <div class="form-group">
-              <label>Liga / Competi√ß√£o Atual</label>
+              <label>Liga / CompetiÁ„o Atual</label>
               <input type="text" formControlName="ligaCompeticao" class="form-control">
             </div>
             
-            <button type="submit" class="btn-primary mt-3" [disabled]="profileForm.invalid">Salvar Perfil</button>
+            <button type="submit" class="admin-btn admin-btn-primary mt-3" [disabled]="profileForm.invalid">Salvar Perfil</button>
           </form>
         </div>
       </div>
@@ -129,7 +129,7 @@ export class AdminClubEditComponent implements OnInit {
 
   initForms(): void {
     this.accountForm = this.fb.group({
-      nomeCompleto: ['', Validators.required], // Nome do usu√°rio atrelado ao clube
+      nomeCompleto: ['', Validators.required], // Nome do usu·rio atrelado ao clube
       email: ['', [Validators.required, Validators.email]],
       novaSenha: ['']
     });
@@ -233,7 +233,7 @@ export class AdminClubEditComponent implements OnInit {
           alert('Erro ao atualizar perfil do clube.');
         }
       },
-      error: () => alert('Erro na comunica√ß√£o com a API.')
+      error: () => alert('Erro na comunicaÁ„o com a API.')
     });
   }
 

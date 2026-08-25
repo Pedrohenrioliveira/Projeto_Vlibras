@@ -13,5 +13,6 @@ public record ClubeListaDto(
     Guid Id,
     string Nome,
     string CidadeEstado,
-    string LigaCompeticao
+    string LigaCompeticao,
+    string? CaminhoEscudo
 );

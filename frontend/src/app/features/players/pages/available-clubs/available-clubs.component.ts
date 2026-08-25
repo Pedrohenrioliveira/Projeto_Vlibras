@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { ClubProfileService, ClubDetails } from '../../../clubs/services/club-profile.service';
 import { ClubRequestService } from '../../../club-requests/services/club-request.service';
 import { FormsModule } from '@angular/forms';
@@ -21,7 +22,7 @@ export class AvailableClubsComponent implements OnInit {
 
   constructor(
     private clubService: ClubProfileService,
-    private requestService: ClubRequestService
+    private requestService: ClubRequestService, private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -42,11 +43,7 @@ export class AvailableClubsComponent implements OnInit {
   }
 
   verPerfil(club: ClubDetails): void {
-    this.selectedClub = club;
-  }
-
-  fecharPerfil(): void {
-    this.selectedClub = null;
+    this.router.navigate(['/player/club', club.id]);
   }
 
   loadClubs(): void {

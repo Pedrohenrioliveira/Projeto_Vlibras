@@ -30,7 +30,7 @@ export class ClubRosterComponent implements OnInit {
 
   carregarJogadores(): void {
     this.loading = true;
-    this.playerApi.getPlayers(1, 50).subscribe({
+    this.playerApi.getPlayers(1, 1000).subscribe({
       next: (data) => {
         this.players = data;
         this.filteredPlayers = data;

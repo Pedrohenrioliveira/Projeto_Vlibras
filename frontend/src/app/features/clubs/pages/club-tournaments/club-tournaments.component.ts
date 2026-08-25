@@ -220,11 +220,6 @@ export class ClubTournamentsComponent implements OnInit {
       return;
     }
 
-    if (!this.base64DocumentoIdentidade || !this.base64ComprovantePagamento) {
-      alert('Anexe a imagem do documento e o comprovante de pagamento.');
-      return;
-    }
-
     if (!this.aceitouRegulamento) {
       alert('Você deve aceitar o regulamento para solicitar a inscrição.');
       return;
@@ -235,8 +230,8 @@ export class ClubTournamentsComponent implements OnInit {
       aceitouRegulamento: this.aceitouRegulamento,
       nomeResponsavel: this.nomeResponsavel,
       telefoneResponsavel: this.telefoneResponsavel,
-      base64DocumentoIdentidade: this.base64DocumentoIdentidade,
-      base64ComprovantePagamento: this.base64ComprovantePagamento
+      base64DocumentoIdentidade: '',
+      base64ComprovantePagamento: ''
     };
 
     this.api.inscreverClube(this.campeonatoAlvoInscricao.id, payload).subscribe({

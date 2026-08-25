@@ -51,3 +51,17 @@ html, body {
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* ADMIN BUTTONS GLOBALS */
+.admin-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.admin-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+.admin-btn:active { transform: translateY(0); }
+.admin-btn-primary { background: #3b82f6; color: white; }
+.admin-btn-primary:hover { background: #2563eb; }
+.admin-btn-success { background: #10b981; color: white; }
+.admin-btn-success:hover { background: #059669; }
+.admin-btn-danger { background: #ef4444; color: white; }
+.admin-btn-danger:hover { background: #dc2626; }
+.admin-btn-outline { background: transparent; border: 1px solid #cbd5e1; color: #475569; box-shadow: none; }
+.admin-btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+

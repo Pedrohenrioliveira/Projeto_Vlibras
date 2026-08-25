@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 using BaseApi.Domain.Entidades;
 using BaseApi.Domain.Enums;
 
@@ -10,6 +11,22 @@ public static class SeedData
 {
     public static void Initialize(AppDbContext context)
     {
+        // Forçar a criação da tabela Postagens já que a migration falhou por causa da versão do SDK
+        context.Database.ExecuteSqlRaw(@"
+            CREATE TABLE IF NOT EXISTS `Postagens` (
+                `Id` char(36) NOT NULL,
+                `CaminhoFoto` longtext CHARACTER SET utf8mb4 NOT NULL,
+                `Descricao` varchar(1000) CHARACTER SET utf8mb4 NULL,
+                `DataPostagem` datetime(6) NOT NULL,
+                `JogadorId` char(36) NULL,
+                `ClubeId` char(36) NULL,
+                PRIMARY KEY (`Id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        ");
+
+        try {
+            context.Database.ExecuteSqlRaw("ALTER TABLE Campeonatos ADD COLUMN ClubeCampeaoId char(36) NULL;");
+        } catch { /* Ignora se já existir ou se Campeonatos não existir */ }
 
         if (!context.Usuarios.Any(u => u.NomeUsuario == "realmadrid"))
         {

@@ -15,5 +15,6 @@ public record JogadorListaDto(
     Guid Id,
     string NomeCompleto,
     PosicaoJogador PosicaoPrincipal,
-    string NomeClube
+    string NomeClube,
+    string? CaminhoFoto
 );

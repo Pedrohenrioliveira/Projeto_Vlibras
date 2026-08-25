@@ -26,21 +26,28 @@
 
   <div *ngIf="!loading && !error && filteredRequests.length > 0" class="requests-list fade-in">
     <div *ngFor="let req of filteredRequests" class="request-card">
-      <div class="club-avatar-wrapper">
-        <img *ngIf="req.escudoClube" [src]="req.escudoClube" alt="{{ req.nomeClube }}" class="club-avatar">
-        <svg *ngIf="!req.escudoClube" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="default-shield-icon">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-        </svg>
+      <div style="display: flex; align-items: center; gap: 16px; width: 100%;">
+        <div class="club-avatar-wrapper">
+          <img *ngIf="req.escudoClube" [src]="req.escudoClube" alt="{{ req.nomeClube }}" class="club-avatar">
+          <svg *ngIf="!req.escudoClube" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="default-shield-icon">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+
+        <div class="request-content">
+          <h3 class="club-name">{{ req.nomeClube }}</h3>
+          <p class="request-date">Enviado em {{ req.dataSolicitacao | date:'dd/MM/yyyy' }}</p>
+          <p class="request-message" *ngIf="req.mensagem">"{{ req.mensagem }}"</p>
+        </div>
+
+        <div class="status-badge" [ngClass]="getStatusClass(req.status)">
+          {{ getStatusName(req.status) }}
+        </div>
       </div>
 
-      <div class="request-content">
-        <h3 class="club-name">{{ req.nomeClube }}</h3>
-        <p class="request-date">Enviado em {{ req.dataSolicitacao | date:'dd/MM/yyyy' }}</p>
-        <p class="request-message" *ngIf="req.mensagem">"{{ req.mensagem }}"</p>
-      </div>
-
-      <div class="status-badge" [ngClass]="getStatusClass(req.status)">
-        {{ getStatusName(req.status) }}
+      <div class="request-actions" *ngIf="req.status === 1" style="display: flex; gap: 8px; width: 100%;">
+        <button class="btn success-btn" style="flex: 1; padding: 8px;" (click)="responderConvite(req, 2)">Aceitar</button>
+        <button class="btn danger-btn" style="flex: 1; padding: 8px;" (click)="responderConvite(req, 3)">Recusar</button>
       </div>
     </div>
   </div>

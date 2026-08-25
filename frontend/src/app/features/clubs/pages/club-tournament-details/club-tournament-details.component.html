@@ -1,4 +1,4 @@
-<div class="page-container">
+<div class="tournament-details-container">
   <div class="page-header">
     <h1 class="page-title">Detalhes do Campeonato</h1>
   </div>
@@ -63,7 +63,7 @@
   <!-- Calendário de Partidas -->
   <div class="content-section" *ngIf="viewMode === 'calendario'">
     <div class="mb-4" *ngIf="isAdmin">
-      <button class="action-btn success-btn" (click)="abrirModalAgendar()">
+      <button class="admin-btn admin-btn-success" (click)="abrirModalAgendar()">
         + Agendar Novo Jogo Manualmente
       </button>
     </div>

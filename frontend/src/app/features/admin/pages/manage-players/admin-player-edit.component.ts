@@ -1,4 +1,4 @@
-ï»¿import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -17,7 +17,7 @@ const API_URL = 'http://localhost:5000/api';
           <h1 class="page-title">Editar Jogador</h1>
           <p class="page-subtitle">Modifique os dados da conta (e-mail, senha) e do perfil do jogador.</p>
         </div>
-        <button class="btn-voltar" (click)="voltar()">Voltar</button>
+        <button class="admin-btn admin-btn-outline" (click)="voltar()">Voltar</button>
       </div>
 
       <div class="loading-state" *ngIf="loading">Carregando dados...</div>
@@ -41,17 +41,17 @@ const API_URL = 'http://localhost:5000/api';
             <hr class="divider">
             <h3 class="card-subtitle">Redefinir Senha</h3>
             <div class="form-group">
-              <label>Nova Senha (deixe em branco para nÃ£o alterar)</label>
+              <label>Nova Senha (deixe em branco para não alterar)</label>
               <input type="password" formControlName="novaSenha" class="form-control" placeholder="Nova senha...">
             </div>
             
-            <button type="submit" class="btn-primary mt-3" [disabled]="accountForm.invalid">Salvar Conta</button>
+            <button type="submit" class="admin-btn admin-btn-primary mt-3" [disabled]="accountForm.invalid">Salvar Conta</button>
           </form>
         </div>
 
         <!-- DADOS DO PERFIL -->
         <div class="form-card">
-          <h2 class="card-title">Dados do Perfil FÃ­sico/TÃ©cnico</h2>
+          <h2 class="card-title">Dados do Perfil Físico/Técnico</h2>
           <form [formGroup]="profileForm" (ngSubmit)="salvarPerfil()">
             <div class="form-group">
               <label>Data de Nascimento</label>
@@ -66,11 +66,11 @@ const API_URL = 'http://localhost:5000/api';
               <input type="number" formControlName="peso" class="form-control">
             </div>
             <div class="form-group">
-              <label>PosiÃ§Ã£o Principal (1 a 11)</label>
+              <label>Posição Principal (1 a 11)</label>
               <input type="number" formControlName="posicaoPrincipal" class="form-control">
             </div>
             
-            <button type="submit" class="btn-primary mt-3" [disabled]="profileForm.invalid">Salvar Perfil</button>
+            <button type="submit" class="admin-btn admin-btn-primary mt-3" [disabled]="profileForm.invalid">Salvar Perfil</button>
           </form>
         </div>
       </div>
@@ -148,7 +148,7 @@ export class AdminPlayerEditComponent implements OnInit {
         if (res.ok) {
           this.player = res.dados;
           
-          // Preencher formulÃ¡rio de perfil fÃ­sico
+          // Preencher formulário de perfil físico
           this.profileForm.patchValue({
             dataNascimento: this.player.dataNascimento ? new Date(this.player.dataNascimento).toISOString().split('T')[0] : '',
             altura: this.player.altura,
@@ -171,7 +171,7 @@ export class AdminPlayerEditComponent implements OnInit {
               error: () => { this.loading = false; }
             });
           } else {
-            this.loading = false; // Se por acaso nÃ£o veio usuarioId
+            this.loading = false; // Se por acaso não veio usuarioId
           }
         } else {
           this.errorMessage = res.mensagem;
@@ -220,9 +220,9 @@ export class AdminPlayerEditComponent implements OnInit {
   salvarPerfil(): void {
     if (this.profileForm.invalid) return;
     const formVal = this.profileForm.value;
-    // O backend espera propriedades separadas para updatePhysicalData, mas vamos mandar o bÃ¡sico que ele tem no updatePhysical
+    // O backend espera propriedades separadas para updatePhysicalData, mas vamos mandar o básico que ele tem no updatePhysical
     this.playerService.updatePhysicalData(this.playerId, {
-      pePreferencial: this.player.pePreferencial || 1, // mantÃ©m o que estava
+      pePreferencial: this.player.pePreferencial || 1, // mantém o que estava
       altura: formVal.altura,
       peso: formVal.peso,
       posicaoPrincipal: formVal.posicaoPrincipal,
@@ -238,7 +238,7 @@ export class AdminPlayerEditComponent implements OnInit {
           }).subscribe(() => alert('Perfil atualizado com sucesso!'));
         }
       },
-      error: () => alert('Erro ao atualizar o perfil fÃ­sico.')
+      error: () => alert('Erro ao atualizar o perfil físico.')
     });
   }
 

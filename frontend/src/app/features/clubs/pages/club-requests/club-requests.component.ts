@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { ClubRequestForClub, ClubRequestService } from '../../../club-requests/services/club-request.service';
 import { PlayerProfileService, PlayerDetails } from '../../../players/services/player-profile.service';
 
@@ -19,7 +20,7 @@ export class ClubRequestsComponent implements OnInit {
 
   constructor(
     private requestService: ClubRequestService,
-    private playerProfileService: PlayerProfileService
+    private playerProfileService: PlayerProfileService, private router: Router
   ) {}
 
   ngOnInit(): void {

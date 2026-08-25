@@ -45,30 +45,30 @@
   min-width: 200px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .modern-form label {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--light-grey);
+  font-weight: 700;
+  color: var(--text-dark);
 }
 
 .modern-form input, .modern-form textarea {
-  padding: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-pill);
   font-size: 14px;
-  background: rgba(0, 0, 0, 0.2);
-  color: var(--white);
-  outline: none;
-  transition: all 0.2s;
-  font-family: inherit;
+  background: var(--input-bg);
+  color: var(--text-dark);
+  transition: all 0.2s ease;
 }
 
 .modern-form input:focus, .modern-form textarea:focus {
-  border-color: var(--primary-green);
-  background: rgba(0, 0, 0, 0.4);
+  border-color: var(--primary-dark-green);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(10, 61, 46, 0.1);
+  outline: none;
 }
 
 .mt-2 {
@@ -284,11 +284,11 @@
   border-radius: 12px;
 }
 
-/* Modal styles matching dark theme */
+/* Modal styles matching light theme */
 .modal-backdrop {
   position: fixed;
   top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(0,0,0,0.8);
+  background: rgba(0,0,0,0.5);
   backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
@@ -300,58 +300,59 @@
   width: 90%;
   max-width: 500px;
   padding: 2rem;
-  border-radius: 16px;
-  background: var(--dark-grey);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--white);
+  border-radius: var(--border-radius-card);
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-dark);
   max-height: 90vh;
   overflow-y: auto;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
 }
 
 .modal-content h3 {
-  color: var(--white);
+  color: var(--text-dark);
   margin-top: 0;
 }
 
 .modal-content .resumo-inscricao {
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: #F8F9FA;
+  border: 1px solid #E0E0E0;
   padding: 15px;
   border-radius: 12px;
   margin-bottom: 20px;
 }
 
 .modal-content .resumo-inscricao h4 {
-  color: var(--primary-green);
+  color: var(--primary-dark-green);
   margin-top: 0;
 }
 
 .modal-content .resumo-inscricao .pix-key {
-  background: var(--black);
+  background: #EAEAEA;
   padding: 10px;
   border-radius: 8px;
   font-family: monospace;
-  color: var(--white);
-  border: 1px dashed rgba(255, 255, 255, 0.2);
+  color: var(--text-dark);
+  border: 1px dashed #BDBDBD;
   margin-top: 10px;
   text-align: center;
   font-size: 1.1rem;
 }
 
 .terms-container {
-  background: rgba(0, 0, 0, 0.2);
+  background: #F8F9FA;
   padding: 15px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid #E0E0E0;
   max-height: 120px;
   overflow-y: auto;
   font-size: 0.85rem;
-  color: var(--light-grey);
+  color: var(--text-muted);
   margin-bottom: 20px;
 }
 
 .terms-container h4 {
-  color: var(--white);
+  color: var(--text-dark);
   margin-top: 0;
   margin-bottom: 10px;
 }
@@ -369,7 +370,7 @@
 
 .checkbox-group label {
   font-size: 0.85rem;
-  color: var(--light-grey);
+  color: var(--text-muted);
   line-height: 1.4;
 }
 

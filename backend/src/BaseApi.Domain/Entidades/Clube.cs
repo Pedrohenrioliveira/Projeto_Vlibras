@@ -32,6 +32,12 @@ public class Clube
 
     public string? EscalacaoJson { get; set; }
 
+    /// <summary>
+
+
+    /// </summary>
+
+
     public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
 
     public DateTime AtualizadoEm { get; set; } = DateTime.UtcNow;
