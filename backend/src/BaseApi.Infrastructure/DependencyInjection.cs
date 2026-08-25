@@ -24,7 +24,7 @@ public static class DependencyInjection
         var connectionString = config.GetConnectionString("MySQL");
         var serverVersion = new MySqlServerVersion(new Version(8, 0, 0));
         services.AddDbContext<AppDbContext>(opt =>
-            opt.UseMySql(connectionString, serverVersion));
+            opt.UseInMemoryDatabase("BaseApi_DB"));
 
         services.AddScoped<BaseApi.Application.Comum.Interfaces.IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
 

@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { PlayerProfileService, PlayerDetails } from '../../services/player-profile.service';
 
 @Component({
@@ -13,7 +13,7 @@ import { PlayerProfileService, PlayerDetails } from '../../services/player-profi
 })
 export class PlayerProfileEditComponent implements OnInit {
   // TODO: Obter do auth
-  jogadorId = localStorage.getItem('loggedUserId') || ''; 
+  jogadorId = ''; 
   player!: PlayerDetails;
   loading = true;
   error: string | null = null;
@@ -27,10 +27,11 @@ export class PlayerProfileEditComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private profileService: PlayerProfileService,
-    private router: Router
+    private router: Router, private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
+    this.jogadorId = this.route.snapshot.paramMap.get('id') || localStorage.getItem('loggedUserId') || '';
     this.initForms();
     this.loadProfile();
   }
@@ -59,7 +60,7 @@ export class PlayerProfileEditComponent implements OnInit {
           this.player = res.dados;
           this.photoUrl = this.player.caminhoFoto;
           
-          // Preencher formulários
+          // Preencher formulÃ¡rios
           this.personalForm.patchValue({
             nomeCompleto: this.player.nomeCompleto,
             dataNascimento: this.player.dataNascimento ? new Date(this.player.dataNascimento).toISOString().split('T')[0] : '',
@@ -99,7 +100,7 @@ export class PlayerProfileEditComponent implements OnInit {
           alert('Erro: ' + res.mensagem);
         }
       },
-      error: () => alert('Erro na comunicação com a API.')
+      error: () => alert('Erro na comunicaÃ§Ã£o com a API.')
     });
   }
 
@@ -108,12 +109,12 @@ export class PlayerProfileEditComponent implements OnInit {
     this.profileService.updatePhysicalData(this.jogadorId, this.physicalForm.value).subscribe({
       next: (res) => {
         if (res.ok) {
-          alert('Dados físicos atualizados!');
+          alert('Dados fÃ­sicos atualizados!');
         } else {
           alert('Erro: ' + res.mensagem);
         }
       },
-      error: () => alert('Erro na comunicação com a API.')
+      error: () => alert('Erro na comunicaÃ§Ã£o com a API.')
     });
   }
 
@@ -128,7 +129,7 @@ export class PlayerProfileEditComponent implements OnInit {
           alert('Erro: ' + res.mensagem);
         }
       },
-      error: () => alert('Erro na comunicação com a API.')
+      error: () => alert('Erro na comunicaÃ§Ã£o com a API.')
     });
   }
 
@@ -152,3 +153,4 @@ export class PlayerProfileEditComponent implements OnInit {
     }
   }
 }
+

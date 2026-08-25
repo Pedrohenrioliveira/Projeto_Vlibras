@@ -1,0 +1,73 @@
+﻿<div class="login-page">
+  <div class="login-container">
+    
+    <!-- Logo -->
+    <div class="logo-box">
+      <img src="assets/logo.png" alt="FUTBASE Logo" style="width: 80px; height: 80px; object-fit: contain;">
+    </div>
+
+    <div style="width: 100%; text-align: center; margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 700; color: #1E293B;">Acesso Administrativo</h2>
+      <p style="color: #64748B; font-size: 14px; margin-top: 4px;">Gerencie o sistema de forma segura.</p>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="error-banner" style="width: 100%; background: #FEE2E2; color: #DC2626; padding: 12px; border-radius: 8px; margin-bottom: 20px; text-align: center; font-size: 14px; font-weight: 500;">
+      {{ errorMessage }}
+    </div>
+
+    <div class="form-card" style="width: 100%; background: white; padding: 32px; border-radius: 24px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);">
+      <form [formGroup]="formAdmin" (ngSubmit)="aoSubmeter()">
+        
+        <!-- Email -->
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label style="display: block; font-size: 14px; font-weight: 600; color: #334155; margin-bottom: 8px;">UsuÃ¡rio ou E-mail</label>
+          <div class="input-wrapper" style="position: relative;">
+            <i class="fi fi-rr-envelope" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94A3B8;"></i>
+            <input 
+              type="text" 
+              formControlName="email" 
+              placeholder="admin@baseapi.com" 
+              style="width: 100%; padding: 14px 16px 14px 44px; border: 1.5px solid #E2E8F0; border-radius: 12px; font-size: 15px; color: #1E293B; outline: none; transition: all 0.2s;"
+              [class.input-error]="formAdmin.get('email')?.invalid && formAdmin.get('email')?.touched"
+            >
+          </div>
+          <span class="error-text" *ngIf="formAdmin.get('email')?.invalid && formAdmin.get('email')?.touched" style="color: #EF4444; font-size: 12px; margin-top: 4px; display: block;">Campo obrigatÃ³rio</span>
+        </div>
+
+        <!-- Senha -->
+        <div class="form-group" style="margin-bottom: 24px;">
+          <label style="display: block; font-size: 14px; font-weight: 600; color: #334155; margin-bottom: 8px;">Senha</label>
+          <div class="input-wrapper" style="position: relative;">
+            <i class="fi fi-rr-lock" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94A3B8;"></i>
+            <input 
+              [type]="mostrarSenha ? 'text' : 'password'" 
+              formControlName="senha" 
+              placeholder="••••••••" 
+              style="width: 100%; padding: 14px 44px; border: 1.5px solid #E2E8F0; border-radius: 12px; font-size: 15px; color: #1E293B; outline: none; transition: all 0.2s;"
+              [class.input-error]="formAdmin.get('senha')?.invalid && formAdmin.get('senha')?.touched"
+            >
+            <button type="button" (click)="alternarVisualizacaoSenha()" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94A3B8; cursor: pointer; padding: 0;">
+              <i [class]="mostrarSenha ? 'fi fi-rr-eye-crossed' : 'fi fi-rr-eye'"></i>
+            </button>
+          </div>
+          <span class="error-text" *ngIf="formAdmin.get('senha')?.invalid && formAdmin.get('senha')?.touched" style="color: #EF4444; font-size: 12px; margin-top: 4px; display: block;">Campo obrigatÃ³rio</span>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" [disabled]="loading" style="width: 100%; padding: 14px; background: #0F172A; color: white; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;">
+          <i class="fi fi-rr-spinner fa-spin" *ngIf="loading"></i>
+          <span>{{ loading ? 'Entrando...' : 'Entrar no Sistema' }}</span>
+        </button>
+
+      </form>
+    </div>
+    
+    <div style="margin-top: 24px;">
+      <a routerLink="/login" style="color: #64748B; font-size: 14px; text-decoration: none; display: flex; align-items: center; gap: 6px;">
+        <i class="fi fi-rr-arrow-small-left"></i> Voltar para login normal
+      </a>
+    </div>
+
+  </div>
+</div>

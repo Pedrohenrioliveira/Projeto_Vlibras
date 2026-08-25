@@ -107,7 +107,7 @@ using (var scope = app.Services.CreateScope())
     try
     {
         logger.LogInformation("Aplicando migrations...");
-        await db.Database.MigrateAsync();
+        db.Database.EnsureCreated();
         logger.LogInformation("Banco de dados pronto.");
         
         logger.LogInformation("Populando dados base (Seeding)...");

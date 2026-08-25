@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+﻿import { Routes } from '@angular/router';
 import { PlayerLayoutComponent } from './core/layout/player-layout/player-layout.component';
 
 import { ClubLayoutComponent } from './core/layout/club-layout/club-layout.component';
@@ -8,6 +8,10 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./features/auth/pages/login/login.component').then(m => m.LoginComponent)
+  },
+  {
+    path: 'admin/login',
+    loadComponent: () => import('./features/admin/pages/login/admin-login.component').then(m => m.AdminLoginComponent)
   },
   {
     path: 'club',
@@ -104,6 +108,26 @@ export const routes: Routes = [
     component: AdminLayoutComponent,
     children: [
       {
+        path: 'dashboard',
+        loadComponent: () => import('./features/admin/pages/dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent)
+      },
+      {
+        path: 'clubs',
+        loadComponent: () => import('./features/admin/pages/manage-clubs/admin-clubs.component').then(m => m.AdminClubsComponent)
+      },
+      {
+        path: 'clubs/edit/:id',
+        loadComponent: () => import('./features/admin/pages/manage-clubs/admin-club-edit.component').then(m => m.AdminClubEditComponent)
+      },
+      {
+        path: 'players',
+        loadComponent: () => import('./features/admin/pages/manage-players/admin-players.component').then(m => m.AdminPlayersComponent)
+      },
+      {
+        path: 'players/edit/:id',
+        loadComponent: () => import('./features/admin/pages/manage-players/admin-player-edit.component').then(m => m.AdminPlayerEditComponent)
+      },
+      {
         path: 'tournaments',
         loadComponent: () => import('./features/clubs/pages/club-tournaments/club-tournaments.component').then(m => m.ClubTournamentsComponent)
       },
@@ -113,7 +137,7 @@ export const routes: Routes = [
       },
       {
         path: '',
-        redirectTo: 'tournaments',
+        redirectTo: 'dashboard',
         pathMatch: 'full'
       }
     ]
@@ -136,3 +160,6 @@ export const routes: Routes = [
     redirectTo: ''
   }
 ];
+
+
+

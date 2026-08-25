@@ -1,4 +1,4 @@
-using BaseApi.Domain.Enums;
+﻿using BaseApi.Domain.Enums;
 using MediatR;
 using System;
 
@@ -8,6 +8,7 @@ public record ObterJogadorPorIdQuery(Guid Id) : IRequest<JogadorDetalheDto>;
 
 public record JogadorDetalheDto(
     Guid Id,
+    Guid UsuarioId,
     string CaminhoFoto,
     string NomeCompleto,
     DateTime DataNascimento,
@@ -24,3 +25,4 @@ public record JogadorDetalheDto(
     DateTime CriadoEm,
     DateTime AtualizadoEm
 );
+

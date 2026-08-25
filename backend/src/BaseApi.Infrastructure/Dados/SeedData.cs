@@ -10,23 +10,11 @@ public static class SeedData
 {
     public static void Initialize(AppDbContext context)
     {
-        if (!context.Perfis.Any())
-        {
-            context.Perfis.AddRange(
-                new Perfil { Id = 1, Nome = "Admin", Descricao = "Administrador do Sistema" },
-                new Perfil { Id = 2, Nome = "Jogador", Descricao = "Atleta / Jogador de Futebol" },
-                new Perfil { Id = 3, Nome = "Clube", Descricao = "Clube / Equipe / Olheiro" }
-            );
-            context.SaveChanges();
-        }
 
-        if (!context.Usuarios.Any())
+        if (!context.Usuarios.Any(u => u.NomeUsuario == "realmadrid"))
         {
             var senhaPadrao = BCrypt.Net.BCrypt.HashPassword("senha123");
             
-            // Admin
-            var admin = new Usuario { Id = Guid.NewGuid(), NomeCompleto = "Administrador", NomeUsuario = "admin", Email = "admin@tcc.com", SenhaHash = senhaPadrao, PerfilId = 1 };
-            context.Usuarios.Add(admin);
 
             // Dados dos Clubes (agora são 5 clubes para ter várias opções!)
             var clubsData = new[]
@@ -52,7 +40,7 @@ public static class SeedData
 
             foreach (var cData in clubsData)
             {
-                var userClube = new Usuario { Id = Guid.NewGuid(), NomeCompleto = cData.name, NomeUsuario = cData.user, Email = $"{cData.user}@tcc.com", SenhaHash = senhaPadrao, PerfilId = 3 };
+                var userClube = new Usuario { Id = Guid.NewGuid(), NomeCompleto = cData.name, NomeUsuario = cData.user, Email = $"{cData.user}@tcc.com", SenhaHash = senhaPadrao, PerfilId = 5 };
                 context.Usuarios.Add(userClube);
                 
                 var clube = new Clube 
@@ -73,7 +61,7 @@ public static class SeedData
                 {
                     var pos = posicoes[i];
                     var username = $"{cData.user}_jog{i+1}";
-                    var userJog = new Usuario { Id = Guid.NewGuid(), NomeCompleto = $"Jogador {i+1} - {cData.name}", NomeUsuario = username, Email = $"{username}@tcc.com", SenhaHash = senhaPadrao, PerfilId = 2 };
+                    var userJog = new Usuario { Id = Guid.NewGuid(), NomeCompleto = $"Jogador {i+1} - {cData.name}", NomeUsuario = username, Email = $"{username}@tcc.com", SenhaHash = senhaPadrao, PerfilId = 4 };
                     context.Usuarios.Add(userJog);
 
                     var jog = new Jogador 

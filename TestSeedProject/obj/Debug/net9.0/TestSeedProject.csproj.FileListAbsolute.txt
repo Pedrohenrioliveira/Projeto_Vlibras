@@ -1,0 +1,6 @@
+C:\Users\Aluno\Documents\Pedro_fut\Pedrohenrioliveira\TCC\TestSeedProject\obj\Debug\net9.0\TestSeedProject.csproj.AssemblyReference.cache
+C:\Users\Aluno\Documents\Pedro_fut\Pedrohenrioliveira\TCC\TestSeedProject\obj\Debug\net9.0\TestSeedProject.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Aluno\Documents\Pedro_fut\Pedrohenrioliveira\TCC\TestSeedProject\obj\Debug\net9.0\TestSeedProject.AssemblyInfoInputs.cache
+C:\Users\Aluno\Documents\Pedro_fut\Pedrohenrioliveira\TCC\TestSeedProject\obj\Debug\net9.0\TestSeedProject.AssemblyInfo.cs
+C:\Users\Aluno\Documents\Pedro_fut\Pedrohenrioliveira\TCC\TestSeedProject\obj\Debug\net9.0\TestSeedProject.csproj.CoreCompileInputs.cache
+C:\Users\Aluno\Documents\Pedro_fut\Pedrohenrioliveira\TCC\TestSeedProject\obj\Debug\net9.0\TestSeedProject.sourcelink.json

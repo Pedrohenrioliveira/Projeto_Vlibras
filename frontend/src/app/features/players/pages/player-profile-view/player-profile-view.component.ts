@@ -49,11 +49,11 @@ export class PlayerProfileViewComponent implements OnInit {
   carregarJogador(id: string): void {
     this.loading = true;
     this.playerApi.getPlayerById(id).subscribe({
-      next: (data) => {
+      next: (data: PlayerResponseData) => {
         this.player = data;
         this.carregarFeed(id);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error = 'Não foi possível carregar o perfil do jogador.';
         this.loading = false;
         console.error(err);

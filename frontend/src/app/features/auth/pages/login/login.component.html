@@ -1,4 +1,4 @@
-<div class="login-page">
+﻿<div class="login-page">
   <div class="login-container">
     
     <!-- Logo -->
@@ -24,7 +24,7 @@
       </button>
     </div>
 
-    <!-- Card de Formulário -->
+    <!-- Card de FormulÃ¡rio -->
     <div class="login-card">
       
       @if (tipoLogin === 'jogador') {
@@ -32,13 +32,13 @@
         <form [formGroup]="formularioLogin" (ngSubmit)="aoSubmeter()">
           
           <div class="form-group">
-            <label class="form-label">E-mail ou Nome de Usuário</label>
+            <label class="form-label">E-mail ou Nome de UsuÃ¡rio</label>
             <div class="input-wrapper">
               <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                 <circle cx="12" cy="7" r="4"></circle>
               </svg>
-              <input type="text" class="form-control" formControlName="email" placeholder="Seu usuário ou e-mail" />
+              <input type="text" class="form-control" formControlName="email" placeholder="Seu usuÃ¡rio ou e-mail" />
             </div>
           </div>
 
@@ -143,9 +143,9 @@
 
     </div>
 
-    <!-- Ações Inferiores -->
+    <!-- AÃ§Ãµes Inferiores -->
     <div class="footer-actions">
-      <p class="footer-title">AINDA NÃO TEM CONTA?</p>
+      <p class="footer-title">AINDA NÃƒO TEM CONTA?</p>
       
       <a routerLink="/cadastro-jogador" class="action-btn">
         <span class="action-subtitle">Sou atleta</span>
@@ -158,5 +158,11 @@
       </a>
     </div>
 
+  
+    <div style="margin-top: 16px; width: 100%; text-align: center;">
+      <a routerLink="/admin/login" style="color: #94A3B8; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+        <i class="fi fi-rr-lock"></i> Acesso Administrativo
+      </a>
+    </div>
   </div>
 </div>
