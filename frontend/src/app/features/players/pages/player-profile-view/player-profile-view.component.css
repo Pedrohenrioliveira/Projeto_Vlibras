@@ -18,7 +18,7 @@
 
 .cover-bg {
   height: 200px;
-  background: linear-gradient(135deg, var(--primary-dark-green, #1E3A2F) 0%, #2a5a48 100%);
+  background: linear-gradient(rgba(13, 80, 60, 0.7), rgba(13, 80, 60, 0.8)), url('https://images.unsplash.com/photo-1518605368461-1ee7c532066d?q=80&w=2000&auto=format&fit=crop') no-repeat center center; background-size: cover;
   position: relative;
 }
 
@@ -343,3 +343,4 @@
     margin-top: 1rem;
   }
 }
+

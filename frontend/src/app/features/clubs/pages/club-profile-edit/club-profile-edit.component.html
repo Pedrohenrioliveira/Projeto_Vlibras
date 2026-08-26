@@ -5,7 +5,7 @@
   <div class="form-card">
     
     <!-- Photo Upload Section -->
-    <div class="photo-section">
+    <div class="photo-section" style="display: flex; flex-direction: column; align-items: center; margin-bottom: 2rem;">
       <div class="photo-dashed-border">
         <div class="photo-circle">
           <img *ngIf="photoUrl && photoUrl !== 'assets/default-club.png'" [src]="photoUrl" alt="Escudo" class="profile-img">
@@ -16,6 +16,12 @@
       </div>
       <button class="change-photo-btn" (click)="fileInput.click()">Alterar Escudo</button>
       <input #fileInput type="file" hidden accept="image/*" (change)="onFileSelected($event)">
+      
+      <!-- Botão Retangular Simples para Capa -->
+      <button class="change-photo-btn" (click)="capaInput.click()" style="background: white; border: 1px solid #ccc; color: #333; margin-top: 10px; border-radius: 8px; padding: 6px 16px;">
+        <i class="fas fa-image"></i> Alterar Capa
+      </button>
+      <input #capaInput type="file" hidden accept="image/*" (change)="onCapaSelected($event)">
     </div>
 
     <!-- Form Fields -->
@@ -28,7 +34,7 @@
 
       <div class="form-group">
         <label class="floating-label">Cidade / Estado</label>
-        <input type="text" class="form-control" formControlName="cidadeEstado" placeholder="Ex: São Paulo - SP">
+        <input type="text" class="form-control" formControlName="cidadeEstado" placeholder="Ex: SÃ£o Paulo - SP">
       </div>
 
       <div class="form-group">
@@ -38,22 +44,22 @@
       
       <!-- Campos adicionais que o backend precisa -->
       <div class="form-group">
-        <label class="floating-label">Ano de Fundação</label>
+        <label class="floating-label">Ano de FundaÃ§Ã£o</label>
         <input type="number" class="form-control" formControlName="anoFundacao" placeholder="Ex: 1990">
       </div>
 
       <div class="form-group">
-        <label class="floating-label">Liga/Competição</label>
+        <label class="floating-label">Liga/CompetiÃ§Ã£o</label>
         <input type="text" class="form-control" formControlName="ligaCompeticao" placeholder="Ex: Liga Amadora">
       </div>
 
       <div class="form-group">
-        <label class="floating-label">Estádio / Arena Principal</label>
+        <label class="floating-label">EstÃ¡dio / Arena Principal</label>
         <input type="text" class="form-control" formControlName="estadioPrincipal" placeholder="Ex: Arena Diamante">
       </div>
 
       <div class="form-group">
-        <label class="floating-label">Breve História</label>
+        <label class="floating-label">Breve HistÃ³ria</label>
         <textarea class="form-control textarea-field" formControlName="breveHistoria" placeholder="Conte um pouco sobre o clube..." rows="3"></textarea>
       </div>
 
@@ -64,7 +70,7 @@
             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline>
           </svg>
           <span *ngIf="loading">Salvando...</span>
-          <span *ngIf="!loading">Salvar Alterações</span>
+          <span *ngIf="!loading">Salvar AlteraÃ§Ãµes</span>
         </button>
         <button type="button" class="btn-cancel" routerLink="/club/home">Cancelar</button>
       </div>
@@ -73,3 +79,6 @@
   </div>
 
   </div>
+
+
+

@@ -1,7 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+﻿import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CampeonatoApiService, InscricaoCampeonatoDto } from '../../../../core/infrastructure/api/campeonato-api.service';
+import { PlayerApiService } from '../../../../core/infrastructure/api/player-api.service';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
@@ -16,6 +17,7 @@ export class ClubTournamentDetailsComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private api = inject(CampeonatoApiService);
+  private playerApi = inject(PlayerApiService);
   private http = inject(HttpClient); 
 
   campeonatoId: string = '';
@@ -23,6 +25,7 @@ export class ClubTournamentDetailsComponent implements OnInit {
   rodadas: any[] = [];
   inscricoes: InscricaoCampeonatoDto[] = [];
   clubesAprovados: any[] = [];
+  todosJogadores: any[] = [];
   isAdmin = false;
   
   viewMode: 'tabela' | 'calendario' | 'inscricoes' = 'tabela';
@@ -45,6 +48,13 @@ export class ClubTournamentDetailsComponent implements OnInit {
   showClassificacaoModal = false;
   classificacaoEdicao: any = null;
 
+  // Modal Placar
+  showPlacarModal = false;
+  placarPartidaId = '';
+  golsMandante: number = 0;
+  golsVisitante: number = 0;
+  desempenhos: { jogadorId: string; gols: number; assistencias: number }[] = [];
+
   ngOnInit(): void {
     this.campeonatoId = this.route.snapshot.paramMap.get('id') || '';
     this.isAdmin = this.router.url.includes('/admin');
@@ -53,8 +63,18 @@ export class ClubTournamentDetailsComponent implements OnInit {
       this.carregarRodadas();
       if (this.isAdmin) {
         this.carregarInscricoes();
+        this.carregarTodosJogadores();
       }
     }
+  }
+
+  carregarTodosJogadores() {
+    this.playerApi.getPlayers(1, 1000).subscribe({
+      next: (res: any) => {
+        this.todosJogadores = res || [];
+      },
+      error: (err: any) => console.error(err)
+    });
   }
 
   carregarClassificacao() {
@@ -200,31 +220,44 @@ export class ClubTournamentDetailsComponent implements OnInit {
     });
   }
 
-  lancarPlacar(partidaId: string) {
-    const placar = prompt('Digite o placar (ex: 2x1). Lembre-se que a pontuação deve ser inserida manualmente depois.');
-    if (!placar) return;
-    
-    const match = placar.match(/(\d+)\s*[xX]\s*(\d+)/);
-    if (!match) {
-      alert('Formato de placar inválido. Por favor, digite no formato "2x1".');
-      return;
-    }
-    
-    const golsMandante = parseInt(match[1], 10);
-    const golsVisitante = parseInt(match[2], 10);
+  abrirModalPlacar(partidaId: string) {
+    this.placarPartidaId = partidaId;
+    this.golsMandante = 0;
+    this.golsVisitante = 0;
+    this.desempenhos = [];
+    this.showPlacarModal = true;
+  }
 
-    if (isNaN(golsMandante) || isNaN(golsVisitante)) {
+  fecharModalPlacar() {
+    this.showPlacarModal = false;
+    this.placarPartidaId = '';
+  }
+
+  adicionarDesempenho() {
+    this.desempenhos.push({ jogadorId: '', gols: 0, assistencias: 0 });
+  }
+
+  removerDesempenho(index: number) {
+    this.desempenhos.splice(index, 1);
+  }
+
+  salvarPlacarFinal() {
+    if (isNaN(this.golsMandante) || isNaN(this.golsVisitante) || this.golsMandante < 0 || this.golsVisitante < 0) {
       alert('Valores de gols inválidos.');
       return;
     }
 
-    this.http.put<any>(`http://localhost:5000/api/Partidas/${partidaId}/placar`, {
-      golsMandante: golsMandante,
-      golsVisitante: golsVisitante
-    }).subscribe({
+    const payload = {
+      golsMandante: this.golsMandante,
+      golsVisitante: this.golsVisitante,
+      desempenhos: this.desempenhos.filter(d => d.jogadorId !== '' && (d.gols > 0 || d.assistencias > 0))
+    };
+
+    this.http.put<any>(`http://localhost:5000/api/Partidas/${this.placarPartidaId}/placar`, payload).subscribe({
       next: (res: any) => {
         if (res.ok) {
           alert('Placar e Classificação atualizados com sucesso!');
+          this.fecharModalPlacar();
           this.carregarRodadas(); 
           this.carregarClassificacao();
         } else {
@@ -236,6 +269,10 @@ export class ClubTournamentDetailsComponent implements OnInit {
         console.error(err);
       }
     });
+  }
+
+  lancarPlacar(partidaId: string) {
+    this.abrirModalPlacar(partidaId);
   }
 
   getFullImageUrl(path: string): string {

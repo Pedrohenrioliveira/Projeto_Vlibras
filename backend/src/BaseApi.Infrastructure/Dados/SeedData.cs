@@ -28,6 +28,22 @@ public static class SeedData
             context.Database.ExecuteSqlRaw("ALTER TABLE Campeonatos ADD COLUMN ClubeCampeaoId char(36) NULL;");
         } catch { /* Ignora se já existir ou se Campeonatos não existir */ }
 
+        try {
+            context.Database.ExecuteSqlRaw("ALTER TABLE Jogadores ADD COLUMN GolsNaTemporada int NOT NULL DEFAULT 0;");
+        } catch { /* Já existe */ }
+
+        try {
+            context.Database.ExecuteSqlRaw("ALTER TABLE Jogadores ADD COLUMN Assistencias int NOT NULL DEFAULT 0;");
+        } catch { /* Já existe */ }
+
+        try {
+            context.Database.ExecuteSqlRaw("ALTER TABLE Jogadores ADD COLUMN CaminhoCapa longtext NULL;");
+        } catch { /* Já existe */ }
+
+        try {
+            context.Database.ExecuteSqlRaw("ALTER TABLE Clubes ADD COLUMN CaminhoCapa longtext NULL;");
+        } catch { /* Já existe */ }
+
         if (!context.Usuarios.Any(u => u.NomeUsuario == "realmadrid"))
         {
             var senhaPadrao = BCrypt.Net.BCrypt.HashPassword("senha123");

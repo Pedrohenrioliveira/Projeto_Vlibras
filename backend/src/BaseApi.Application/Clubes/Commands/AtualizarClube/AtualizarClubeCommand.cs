@@ -11,5 +11,6 @@ public record AtualizarClubeCommand(
     string CidadeEstado,
     string LigaCompeticao,
     string? EstadioPrincipal,
+    string? CaminhoCapa,
     string BreveHistoria
 ) : IRequest;

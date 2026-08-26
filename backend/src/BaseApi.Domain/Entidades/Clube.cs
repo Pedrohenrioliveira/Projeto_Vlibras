@@ -28,6 +28,8 @@ public class Clube
 
     public string? EstadioPrincipal { get; set; }
 
+    public string? CaminhoCapa { get; set; }
+
     public string BreveHistoria { get; set; } = string.Empty;
 
     public string? EscalacaoJson { get; set; }

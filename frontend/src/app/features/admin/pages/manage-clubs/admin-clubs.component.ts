@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+﻿import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ClubProfileService, ClubDetails } from '../../../clubs/services/club-profile.service';
@@ -15,15 +15,14 @@ import { ClubProfileService, ClubDetails } from '../../../clubs/services/club-pr
           <p class="page-subtitle">Lista de clubes registrados na plataforma.</p>
         </div>
         <button class="admin-btn admin-btn-success" (click)="exportToCSV()" title="Baixar relatório em Excel/CSV">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          Exportar CSV
+          <i class="fas fa-file-excel" style="margin-right: 8px;"></i> Exportar CSV
         </button>
       </div>
 
       <div class="error-banner" *ngIf="errorMessage">{{ errorMessage }}</div>
       
       <div class="table-container">
-        <div class="loading-state" *ngIf="loading">Carregando clubes...</div>
+        <div class="loading-state" *ngIf="loading"><i class="fas fa-spinner fa-spin"></i> Carregando clubes...</div>
         
         <table class="premium-table" *ngIf="!loading && clubes.length > 0">
           <thead>
@@ -43,15 +42,15 @@ import { ClubProfileService, ClubDetails } from '../../../clubs/services/club-pr
               <td class="font-semibold">{{ clube.nome }}</td>
               <td><span class="badge">{{ clube.ligaCompeticao || 'Sem liga' }}</span></td>
               <td>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-amber" style="margin-right: 4px; vertical-align: text-bottom;"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M7 4h10a5 5 0 0 1 5 5v0a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v0a5 5 0 0 1 5-5z"></path></svg>
+                <i class="fas fa-trophy text-amber" style="margin-right: 4px;"></i>
                 {{ clube.titulosOficiais || 0 }}
               </td>
               <td class="actions-cell">
                 <button class="action-btn edit" (click)="editarClube(clube.id)" title="Editar Perfil">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  <i class="fas fa-edit"></i>
                 </button>
                 <button class="action-btn delete" (click)="deletarClube(clube.id, clube.nome)" title="Excluir (Banir)">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                  <i class="fas fa-trash"></i>
                 </button>
               </td>
             </tr>
@@ -83,7 +82,7 @@ import { ClubProfileService, ClubDetails } from '../../../clubs/services/club-pr
     .text-amber { color: #F59E0B; }
     
     .actions-cell { display: flex; gap: 8px; }
-    .action-btn { width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .action-btn { width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; font-size: 14px; }
     .action-btn.edit { background: #E0E7FF; color: #4F46E5; }
     .action-btn.edit:hover { background: #C7D2FE; }
     .action-btn.delete { background: #FEE2E2; color: #EF4444; }
@@ -108,9 +107,9 @@ export class AdminClubsComponent implements OnInit {
   carregarClubes(): void {
     this.loading = true;
     this.clubeService.getAllClubs().subscribe({
-      next: (res) => {
+      next: (res: any) => {
         if (res.ok) {
-          this.clubes = res.dados;
+          this.clubes = res.dados.itens || res.dados;
         } else {
           this.errorMessage = res.mensagem;
         }

@@ -160,7 +160,7 @@
         <p style="margin: 0 0 5px 0;"><strong>Taxa de Inscri√ß√£o:</strong> <span style="color: var(--primary-green); font-weight: bold; font-size: 1.1rem;">R$ {{ campeonatoAlvoInscricao?.taxaInscricao }}</span></p>
         
         <p style="margin: 15px 0 5px 0;"><strong>Efetue o pagamento na Chave PIX:</strong></p>
-        <div class="pix-key">{{ campeonatoAlvoInscricao?.chavePix || 'N√£o informada' }}</div>
+        <div style="background: #f1f5f9; border: 2px dashed #94a3b8; padding: 12px; border-radius: 8px; text-align: center; font-weight: bold; font-family: monospace; font-size: 1.2rem; color: #0f172a; margin-top: 5px; letter-spacing: 1px;">{{ campeonatoAlvoInscricao?.chavePix || 'N„o informada' }}</div>
       </div>
       
       <div class="terms-container">
@@ -181,6 +181,26 @@
             <input type="text" [(ngModel)]="telefoneResponsavel" name="respTel" placeholder="Ex: (11) 99999-9999">
           </div>
         </div>
+        <div class="form-row" style="margin-top: 15px;">
+          <div class="form-group">
+            <label>Doc. de Identidade (RG/CNH)</label>
+            <div style="position: relative;">
+              <input type="file" (change)="onFileSelected($event, 'documento')" accept="image/*,application/pdf" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
+              <div style="padding: 12px; border: 2px dashed #cbd5e1; border-radius: 8px; text-align: center; background: #f8fafc; color: #64748b; font-weight: 600; font-size: 0.9rem; pointer-events: none;">
+                <i class="fas fa-upload" style="margin-right: 5px;"></i> {{ base64DocumentoIdentidade ? 'Arquivo Anexado OK' : 'Anexar Documento' }}
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Comprovante de Pagamento</label>
+            <div style="position: relative;">
+              <input type="file" (change)="onFileSelected($event, 'comprovante')" accept="image/*,application/pdf" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
+              <div style="padding: 12px; border: 2px dashed #cbd5e1; border-radius: 8px; text-align: center; background: #f8fafc; color: #64748b; font-weight: 600; font-size: 0.9rem; pointer-events: none;">
+                <i class="fas fa-upload" style="margin-right: 5px;"></i> {{ base64ComprovantePagamento ? 'Arquivo Anexado OK' : 'Anexar Comprovante' }}
+              </div>
+            </div>
+          </div>
+        </div>
       </form>
 
       <div class="checkbox-group">
@@ -191,8 +211,8 @@
       </div>
 
       <div class="modal-actions">
-        <button class="admin-btn admin-btn-outline" style="flex: 1;" (click)="fecharModalInscricao()">Cancelar</button>
-        <button class="admin-btn admin-btn-primary" style="flex: 2;" (click)="inscreverClube()">Confirmar Inscri√ß√£o</button>
+        <button style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #ccc; background: transparent; color: #333; font-weight: bold; cursor: pointer;" (click)="fecharModalInscricao()">Cancelar</button>
+        <button style="flex: 2; padding: 12px; border-radius: 8px; border: none; background: #0d503c; color: white; font-weight: bold; cursor: pointer;" (click)="inscreverClube()">Confirmar InscriÁ„o</button>
       </div>
     </div>
   </div>

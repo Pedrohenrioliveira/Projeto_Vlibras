@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -6,6 +6,7 @@ export interface ClubDetails {
   id: string;
   usuarioId: string;
   caminhoEscudo: string;
+  caminhoCapa?: string;
   nome: string;
   anoFundacao: number;
   cidadeEstado: string;

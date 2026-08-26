@@ -21,6 +21,7 @@ export interface PlayerDetails {
   posicaoPrincipal: number;
   posicaoSecundaria: number | null;
   bioHistorico: string;
+  caminhoCapa?: string;
   clubeId: string | null;
   nomeClube: string | null;
 }
@@ -47,5 +48,9 @@ export class PlayerProfileService {
 
   updatePhoto(id: string, photoUrl: string): Observable<ApiResponse<any>> {
     return this.http.put<ApiResponse<any>>(`${this.apiUrl}/${id}/foto`, { jogadorId: id, caminhoFoto: photoUrl });
+  }
+
+  updateFullProfile(id: string, data: any): Observable<ApiResponse<any>> {
+    return this.http.put<ApiResponse<any>>(`${this.apiUrl}/${id}`, data);
   }
 }

@@ -19,6 +19,7 @@ export interface PlayerResponseData {
   posicaoPrincipal: number;
   // Campos detalhados adicionais se necessário
   caminhoFoto?: string;
+  caminhoCapa?: string;
   dataNascimento?: string;
   pePreferencial?: number;
   altura?: number;

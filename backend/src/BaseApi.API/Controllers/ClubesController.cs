@@ -110,6 +110,7 @@ public class ClubesController(IMediator mediator) : ControllerBase
             request.CidadeEstado,
             request.LigaCompeticao,
             request.EstadioPrincipal,
+            request.CaminhoCapa,
             request.BreveHistoria
         );
         await mediator.Send(command, ct);
@@ -158,5 +159,6 @@ public record AtualizarClubeRequest(
     string CidadeEstado,
     string LigaCompeticao,
     string? EstadioPrincipal,
+    string? CaminhoCapa,
     string BreveHistoria
 );

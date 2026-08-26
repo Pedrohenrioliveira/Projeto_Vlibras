@@ -26,6 +26,7 @@ public class AtualizarJogadorHandler(
         }
 
         jogador.CaminhoFoto = command.CaminhoFoto;
+        jogador.CaminhoCapa = command.CaminhoCapa;
         jogador.NomeCompleto = command.NomeCompleto.Trim();
         jogador.DataNascimento = command.DataNascimento;
         jogador.PePreferencial = command.PePreferencial;

@@ -18,7 +18,7 @@
   } @else if (error) {
     <div class="error-state">
       <p>{{ error }}</p>
-      <button class="btn primary" (click)="carregarJogadores()">Tentar Novamente</button>
+      <button class="btn primary" (click)="carregarDados()">Tentar Novamente</button>
     </div>
   } @else {
     <div class="players-grid">
@@ -33,12 +33,8 @@
           </div>
           <h3 class="player-name">{{ player.nomeCompleto }}</h3>
           
-          <!-- Mock location if not available -->
-          <p class="player-location">Brasil</p>
-          
-          <div class="pills-row">
+          <div class="pills-row" style="margin-top: 8px;">
             <span class="pill primary">{{ getPosicaoNome(player.posicaoPrincipal) }}</span>
-            <span class="pill secondary">{{ getNivelMock(player.id) }}</span>
           </div>
 
           <button class="view-profile-btn" (click)="verPerfil(player.id)">Ver Perfil</button>

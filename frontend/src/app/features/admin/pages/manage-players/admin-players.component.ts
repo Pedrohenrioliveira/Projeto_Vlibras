@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+﻿import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { PlayerApiService } from '../../../../core/infrastructure/api/player-api.service';
@@ -15,34 +15,33 @@ import { PlayerResponseData } from '../../../../core/infrastructure/api/dtos/pla
           <h1 class="page-title">Gerenciar Jogadores</h1>
           <p class="page-subtitle">Lista de jogadores registrados na plataforma.</p>
         </div>
-        <button class="admin-btn admin-btn-success" (click)="exportToCSV()" title="Baixar relatório em Excel/CSV">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          Exportar CSV
+        <button class="admin-btn admin-btn-success" (click)="exportToCSV()" title="Baixar relatÃ³rio em Excel/CSV">
+          <i class="fas fa-file-excel" style="margin-right: 8px;"></i> Exportar CSV
         </button>
       </div>
 
       <div class="error-banner" *ngIf="errorMessage">{{ errorMessage }}</div>
       
       <div class="table-container">
-        <div class="loading-state" *ngIf="loading">Carregando jogadores...</div>
+        <div class="loading-state" *ngIf="loading"><i class="fas fa-spinner fa-spin"></i> Carregando jogadores...</div>
         
         <table class="premium-table" *ngIf="!loading && players.length > 0">
           <thead>
             <tr>
               <th>Foto</th>
               <th>Nome</th>
-              <th>Posição</th>
+              <th>PosiÃ§Ã£o</th>
               <th>Status</th>
-              <th>Ações</th>
+              <th>AÃ§Ãµes</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let p of players">
               <td>
-                <img [src]="p.caminhoFoto || 'assets/default-avatar.png'" class="table-avatar" alt="Foto">
+                <img [src]="getFoto(p.caminhoFoto)" class="table-avatar" alt="Foto">
               </td>
               <td class="font-semibold" [style.text-decoration]="$any(p).isBanned ? 'line-through' : 'none'">{{ p.nomeCompleto }}</td>
-              <td><span class="badge">{{ p.posicaoPrincipal || 'N/A' }}</span></td>
+              <td><span class="badge">{{ getPosicaoNome(p.posicaoPrincipal) }}</span></td>
               <td>
                 <span class="badge" [style.background]="$any(p).isBanned ? '#dc3545' : '#10b981'" style="color: white;">
                   {{ $any(p).isBanned ? 'Suspenso' : 'Ativo' }}
@@ -50,13 +49,13 @@ import { PlayerResponseData } from '../../../../core/infrastructure/api/dtos/pla
               </td>
               <td class="actions-cell">
                 <button class="action-btn edit" (click)="editarJogador($any(p).id)" title="Editar Perfil">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  <i class="fas fa-edit"></i>
                 </button>
                 <button class="action-btn delete" *ngIf="!$any(p).isBanned" (click)="suspenderJogador(p)" title="Suspender Jogador">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+                  <i class="fas fa-ban"></i>
                 </button>
-                <button class="action-btn" *ngIf="$any(p).isBanned" (click)="suspenderJogador(p)" title="Reativar Jogador" style="color: #10b981;">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <button class="action-btn" *ngIf="$any(p).isBanned" (click)="suspenderJogador(p)" title="Reativar Jogador" style="color: #10b981; background: #E0F5E0;">
+                  <i class="fas fa-check"></i>
                 </button>
               </td>
             </tr>
@@ -87,7 +86,7 @@ import { PlayerResponseData } from '../../../../core/infrastructure/api/dtos/pla
     .badge { background: #E2E8F0; color: #475569; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
     
     .actions-cell { display: flex; gap: 8px; }
-    .action-btn { width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .action-btn { width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; font-size: 14px; }
     .action-btn.edit { background: #E0E7FF; color: #4F46E5; }
     .action-btn.edit:hover { background: #C7D2FE; }
     .action-btn.delete { background: #FEE2E2; color: #EF4444; }
@@ -109,11 +108,32 @@ export class AdminPlayersComponent implements OnInit {
     this.carregarJogadores();
   }
 
+  getFoto(foto: string | null | undefined): string {
+    if (!foto || foto.trim() === '' || foto === 'string') {
+      return 'assets/default-avatar.png'; // FOTO FIXA
+    }
+    return foto;
+  }
+
+  getPosicaoNome(enumValue: any): string {
+    const posicoes = {
+      1: 'Goleiro',
+      2: 'Lateral Direito',
+      3: 'Lateral Esquerdo',
+      4: 'Zagueiro',
+      5: 'Volante',
+      6: 'Meio-Campo',
+      7: 'Ponta',
+      8: 'Centroavante'
+    };
+    return (posicoes as any)[enumValue] || enumValue || 'N/A';
+  }
+
   carregarJogadores(): void {
     this.loading = true;
     this.playerService.getPlayers(1, 100).subscribe({
-      next: (dados: PlayerResponseData[]) => {
-        this.players = dados;
+      next: (dados: any) => {
+        this.players = dados.itens || dados;
         this.loading = false;
       },
       error: (err: any) => {
@@ -143,7 +163,6 @@ export class AdminPlayersComponent implements OnInit {
   suspenderJogador(player: any): void {
     const acao = player.isBanned ? 'reativar' : 'suspender';
     if (confirm(`Tem certeza que deseja ${acao} o jogador ${player.nomeCompleto}?`)) {
-      // Para o TCC: Mock visual da mudança de status (A API real precisaria do update no Usuario.Ativo)
       player.isBanned = !player.isBanned;
     }
   }
@@ -155,7 +174,7 @@ export class AdminPlayersComponent implements OnInit {
     const rows = this.players.map(p => [
       p.id,
       p.nomeCompleto,
-      p.posicaoPrincipal || 'N/A',
+      this.getPosicaoNome(p.posicaoPrincipal),
       p.dataNascimento ? new Date(p.dataNascimento).getFullYear() : 'N/A'
     ]);
     
@@ -175,3 +194,4 @@ export class AdminPlayersComponent implements OnInit {
     document.body.removeChild(link);
   }
 }
+

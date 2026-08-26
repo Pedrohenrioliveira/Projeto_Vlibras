@@ -19,6 +19,8 @@ public class Jogador
     /// </summary>
     public string CaminhoFoto { get; set; } = string.Empty;
 
+    public string? CaminhoCapa { get; set; }
+
     public string NomeCompleto { get; set; } = string.Empty;
 
     public DateTime DataNascimento { get; set; }
@@ -47,6 +49,16 @@ public class Jogador
     public Guid? ClubeId { get; set; }
 
     public Clube? Clube { get; set; }
+
+    /// <summary>
+    /// Gols marcados pelo jogador em partidas oficiais.
+    /// </summary>
+    public int GolsNaTemporada { get; set; } = 0;
+
+    /// <summary>
+    /// Assistências realizadas pelo jogador em partidas oficiais.
+    /// </summary>
+    public int Assistencias { get; set; } = 0;
 
     public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
 

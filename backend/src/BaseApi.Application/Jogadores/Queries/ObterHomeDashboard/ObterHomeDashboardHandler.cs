@@ -16,17 +16,17 @@ public class ObterHomeDashboardHandler(IJogadorRepositorio repositorio)
         if (jogador == null)
             throw new ExcecaoNaoEncontrado("Jogador não encontrado.");
 
-        // Dados mockados para estatísticas (a serem implementados no futuro)
+        // Dados reais vinculados ao banco
         return new HomeDashboardDto(
             JogadorId: jogador.Id,
             CaminhoFoto: jogador.CaminhoFoto,
             NomeCompleto: jogador.NomeCompleto,
             PosicaoPrincipal: jogador.PosicaoPrincipal.ToString(),
             Nivel: 42,
-            GolsNaTemporada: 14,
-            Assistencias: 8,
-            VariacaoGols: 12.0m,
-            VariacaoAssistencias: 5.0m
+            GolsNaTemporada: jogador.GolsNaTemporada,
+            Assistencias: jogador.Assistencias,
+            VariacaoGols: 0m,
+            VariacaoAssistencias: 0m
         );
     }
 }

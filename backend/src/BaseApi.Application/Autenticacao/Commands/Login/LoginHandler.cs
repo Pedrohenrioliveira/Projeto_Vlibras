@@ -51,12 +51,15 @@ public class LoginHandler(
         Guid? jogadorId = null;
         Guid? clubeId = null;
 
-        // Se o usuário tem perfil de Jogador (3) ou Clube (2), tenta buscar o Id
-        if (usuario.PerfilId == 3) // Jogador
+        var perfilNome = usuario.Perfil?.Nome?.ToLowerInvariant() ?? "";
+        
+        // Se o usuário tem perfil de Jogador (3 ou 4) ou Clube (2 ou 5), tenta buscar o Id
+        // Verifica também pelo nome do perfil para garantir compatibilidade
+        if (usuario.PerfilId == 3 || usuario.PerfilId == 4 || perfilNome == "jogador") // Jogador
         {
             jogadorId = await repositorio.ObterJogadorIdAsync(usuario.Id, ct);
         }
-        else if (usuario.PerfilId == 2) // Clube
+        else if (usuario.PerfilId == 2 || usuario.PerfilId == 5 || perfilNome == "clube") // Clube
         {
             clubeId = await repositorio.ObterClubeIdAsync(usuario.Id, ct);
         }

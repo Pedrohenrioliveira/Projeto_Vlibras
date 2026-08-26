@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using BaseApi.Application.Comum.Interfaces;
@@ -9,11 +10,19 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BaseApi.Application.Partidas.Commands.AtualizarPlacarPartida;
 
+public class JogadorDesempenhoDto
+{
+    public Guid JogadorId { get; set; }
+    public int Gols { get; set; }
+    public int Assistencias { get; set; }
+}
+
 public class AtualizarPlacarPartidaCommand : IRequest<RespostaApi<bool>>
 {
     public Guid PartidaId { get; set; }
     public int GolsMandante { get; set; }
     public int GolsVisitante { get; set; }
+    public System.Collections.Generic.List<JogadorDesempenhoDto> Desempenhos { get; set; } = new();
 }
 
 public class AtualizarPlacarPartidaCommandHandler(IAppDbContext dbContext) : IRequestHandler<AtualizarPlacarPartidaCommand, RespostaApi<bool>>
@@ -79,6 +88,24 @@ public class AtualizarPlacarPartidaCommandHandler(IAppDbContext dbContext) : IRe
             classifMandante.Pontos += 1;
             classifVisitante.Empates += 1;
             classifVisitante.Pontos += 1;
+        }
+
+        if (request.Desempenhos != null && request.Desempenhos.Count > 0)
+        {
+            var jogadorIds = request.Desempenhos.Select(d => d.JogadorId).ToList();
+            var jogadores = await dbContext.Jogadores
+                .Where(j => jogadorIds.Contains(j.Id))
+                .ToListAsync(cancellationToken);
+
+            foreach (var des in request.Desempenhos)
+            {
+                var jog = jogadores.FirstOrDefault(j => j.Id == des.JogadorId);
+                if (jog != null)
+                {
+                    jog.GolsNaTemporada += des.Gols;
+                    jog.Assistencias += des.Assistencias;
+                }
+            }
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

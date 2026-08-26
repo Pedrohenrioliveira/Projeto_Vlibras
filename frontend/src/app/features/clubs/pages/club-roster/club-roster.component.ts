@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { PlayerApiService } from '../../../../core/infrastructure/api/player-api.service';
+import { ClubProfileService } from '../../services/club-profile.service';
 import { FormsModule } from '@angular/forms';
 import { PlayerResponseData } from '../../../../core/infrastructure/api/dtos/player.dto';
 
@@ -18,28 +19,57 @@ export class ClubRosterComponent implements OnInit {
   searchTerm: string = '';
   loading = true;
   error = '';
+  clubId = '';
+  clubName = '';
 
   constructor(
     private playerApi: PlayerApiService,
+    private clubService: ClubProfileService,
     private router: Router
   ) {}
 
   ngOnInit(): void {
-    this.carregarJogadores();
+    this.clubId = localStorage.getItem('loggedClubId') || '';
+    if (!this.clubId) {
+      this.router.navigate(['/login']);
+      return;
+    }
+    
+    this.carregarDados();
   }
 
-  carregarJogadores(): void {
+  carregarDados(): void {
     this.loading = true;
-    this.playerApi.getPlayers(1, 1000).subscribe({
-      next: (data) => {
-        this.players = data;
-        this.filteredPlayers = data;
-        this.loading = false;
+    
+    // 1. Pega os dados do clube para saber o nome
+    this.clubService.getProfile(this.clubId).subscribe({
+      next: (res) => {
+        if (res.ok && res.dados) {
+          this.clubName = res.dados.nome;
+          
+          // 2. Busca os jogadores e filtra pelo nome do clube
+          this.playerApi.getPlayers(1, 1000).subscribe({
+            next: (data) => {
+              const myPlayers = data.filter(p => p.nomeClube === this.clubName);
+              this.players = myPlayers;
+              this.filteredPlayers = myPlayers;
+              this.loading = false;
+            },
+            error: (err) => {
+              this.error = 'Não foi possível carregar os jogadores.';
+              this.loading = false;
+              console.error(err);
+            }
+          });
+          
+        } else {
+          this.error = 'Não foi possível carregar o clube.';
+          this.loading = false;
+        }
       },
       error: (err) => {
-        this.error = 'Não foi possível carregar os jogadores.';
+        this.error = 'Erro ao carregar os dados.';
         this.loading = false;
-        console.error(err);
       }
     });
   }
@@ -71,10 +101,5 @@ export class ClubRosterComponent implements OnInit {
       8: 'Centroavante'
     };
     return posicoes[idPosicao] || 'Desconhecida';
-  }
-
-  getNivelMock(id: string): string {
-    // Apenas para simular o pill secundário já que não vem da API
-    return 'Profissional';
   }
 }

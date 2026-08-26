@@ -230,8 +230,8 @@ export class ClubTournamentsComponent implements OnInit {
       aceitouRegulamento: this.aceitouRegulamento,
       nomeResponsavel: this.nomeResponsavel,
       telefoneResponsavel: this.telefoneResponsavel,
-      base64DocumentoIdentidade: '',
-      base64ComprovantePagamento: ''
+      base64DocumentoIdentidade: this.base64DocumentoIdentidade,
+      base64ComprovantePagamento: this.base64ComprovantePagamento
     };
 
     this.api.inscreverClube(this.campeonatoAlvoInscricao.id, payload).subscribe({

@@ -62,17 +62,6 @@
           <div class="card-label white-text">Novas Solicitações</div>
         </div>
       </div>
-
-      <!-- Next Game (Mocked for now) -->
-      <div class="next-game-card" style="opacity: 0.7;">
-        <div class="next-game-content">
-          <span class="next-game-label">Próximo Jogo</span>
-          <h3 class="next-game-title">Nenhum jogo próximo</h3>
-          <div class="next-game-date">
-            <span>Aguardando agendamento</span>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- Quick Actions -->
@@ -137,11 +126,16 @@
       </div>
     </section>
 
-    <!-- Banner -->
-    <section class="banner-section">
-      <div class="banner-card">
-        <span class="banner-badge">FUT 2.0</span>
-        <h3 class="banner-title">Gerencie seu Clube<br>de forma inteligente</h3>
+    <!-- Classificação do Campeonato -->
+    <section class="section-container mt-4" *ngIf="activeChampionshipName">
+      <h2 class="section-title">Classificação Atual - {{ activeChampionshipName }}</h2>
+      
+      <div *ngIf="standings && standings.length > 0" style="background: white; border-radius: 12px; overflow: hidden; border: 1px solid #eee; box-shadow: 0 2px 10px rgba(0,0,0,0.02);">
+        <app-standings-table [teams]="standings"></app-standings-table>
+      </div>
+
+      <div *ngIf="!standings || standings.length === 0" style="text-align: center; padding: 2rem; background: white; border-radius: 12px; border: 1px dashed #ccc; color: #666;">
+        A classificação ainda não está disponível ou o campeonato não começou.
       </div>
     </section>
 

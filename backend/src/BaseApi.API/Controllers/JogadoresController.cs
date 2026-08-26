@@ -129,6 +129,7 @@ public class JogadoresController(IMediator mediator) : ControllerBase
         var command = new AtualizarJogadorCommand(
             id,
             request.CaminhoFoto,
+            request.CaminhoCapa,
             request.NomeCompleto,
             request.DataNascimento,
             request.PePreferencial,
@@ -200,6 +201,7 @@ public class JogadoresController(IMediator mediator) : ControllerBase
 /// </summary>
 public record AtualizarJogadorRequest(
     string CaminhoFoto,
+    string? CaminhoCapa,
     string NomeCompleto,
     DateTime DataNascimento,
     PePreferencial PePreferencial,

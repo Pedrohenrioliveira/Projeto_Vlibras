@@ -1,9 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+Ôªøimport { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ClubProfileService } from '../../../clubs/services/club-profile.service';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 const API_URL = 'http://localhost:5000/api';
 
 @Component({
@@ -23,14 +25,14 @@ const API_URL = 'http://localhost:5000/api';
       <div class="loading-state" *ngIf="loading">Carregando dados...</div>
       <div class="error-banner" *ngIf="errorMessage">{{ errorMessage }}</div>
       
-      <div class="form-grid" *ngIf="!loading && club">
-        
-        <!-- DADOS DA CONTA -->
-        <div class="form-card">
-          <h2 class="card-title">Dados da Conta (Sistema)</h2>
-          <form [formGroup]="accountForm" (ngSubmit)="salvarConta()">
+      <form [formGroup]="editForm" (ngSubmit)="salvarTudo()" *ngIf="!loading && club">
+        <div class="form-grid">
+          
+          <!-- DADOS DA CONTA -->
+          <div class="form-card">
+            <h2 class="card-title">Dados da Conta (Sistema)</h2>
             <div class="form-group">
-              <label>Nome do Respons·vel / Clube</label>
+              <label>Nome do Respons√°vel / Clube</label>
               <input type="text" formControlName="nomeCompleto" class="form-control">
             </div>
             <div class="form-group">
@@ -41,24 +43,20 @@ const API_URL = 'http://localhost:5000/api';
             <hr class="divider">
             <h3 class="card-subtitle">Redefinir Senha</h3>
             <div class="form-group">
-              <label>Nova Senha (deixe em branco para n„o alterar)</label>
+              <label>Nova Senha (deixe em branco para n√£o alterar)</label>
               <input type="password" formControlName="novaSenha" class="form-control" placeholder="Nova senha...">
             </div>
-            
-            <button type="submit" class="admin-btn admin-btn-primary mt-3" [disabled]="accountForm.invalid">Salvar Conta</button>
-          </form>
-        </div>
+          </div>
 
-        <!-- DADOS DO PERFIL -->
-        <div class="form-card">
-          <h2 class="card-title">Dados do Perfil do Clube</h2>
-          <form [formGroup]="profileForm" (ngSubmit)="salvarPerfil()">
+          <!-- DADOS DO PERFIL -->
+          <div class="form-card">
+            <h2 class="card-title">Dados do Perfil do Clube</h2>
             <div class="form-group">
               <label>Nome do Clube</label>
               <input type="text" formControlName="nome" class="form-control">
             </div>
             <div class="form-group">
-              <label>Ano de FundaÁ„o</label>
+              <label>Ano de Funda√ß√£o</label>
               <input type="number" formControlName="anoFundacao" class="form-control">
             </div>
             <div class="form-group">
@@ -66,14 +64,19 @@ const API_URL = 'http://localhost:5000/api';
               <input type="text" formControlName="cidadeEstado" class="form-control">
             </div>
             <div class="form-group">
-              <label>Liga / CompetiÁ„o Atual</label>
+              <label>Liga / Competi√ß√£o Atual</label>
               <input type="text" formControlName="ligaCompeticao" class="form-control">
             </div>
-            
-            <button type="submit" class="admin-btn admin-btn-primary mt-3" [disabled]="profileForm.invalid">Salvar Perfil</button>
-          </form>
+          </div>
         </div>
-      </div>
+
+        <div class="footer-actions">
+          <button type="submit" class="admin-btn admin-btn-primary" [disabled]="editForm.invalid || isSaving">
+            <span *ngIf="!isSaving">Salvar Altera√ß√µes</span>
+            <span *ngIf="isSaving">Salvando...</span>
+          </button>
+        </div>
+      </form>
     </div>
   `,
   styles: [`
@@ -81,10 +84,8 @@ const API_URL = 'http://localhost:5000/api';
     .header-section { margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center; }
     .page-title { font-size: 24px; font-weight: 700; color: #1E293B; margin: 0 0 4px 0; }
     .page-subtitle { color: #64748B; margin: 0; font-size: 14px; }
-    .btn-voltar { background: #E2E8F0; color: #475569; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .btn-voltar:hover { background: #CBD5E1; }
     
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
     @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
     
     .form-card { background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
@@ -97,11 +98,8 @@ const API_URL = 'http://localhost:5000/api';
     .form-control { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #CBD5E1; background: #F8FAFC; outline: none; transition: all 0.2s; }
     .form-control:focus { border-color: #3B82F6; background: white; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
     
-    .btn-primary { width: 100%; background: #3B82F6; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-    .btn-primary:hover { background: #2563EB; }
-    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .footer-actions { display: flex; justify-content: flex-end; padding-top: 16px; border-top: 1px solid #E2E8F0; }
     
-    .mt-3 { margin-top: 16px; }
     .loading-state { padding: 40px; text-align: center; color: #64748B; font-weight: 500; }
     .error-banner { background: #FEE2E2; color: #EF4444; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-weight: 500; }
   `]
@@ -116,29 +114,36 @@ export class AdminClubEditComponent implements OnInit {
   public clubId = '';
   public club: any = null;
   public loading = true;
+  public isSaving = false;
   public errorMessage: string | null = null;
   
-  public accountForm!: FormGroup;
-  public profileForm!: FormGroup;
+  public editForm!: FormGroup;
 
   ngOnInit(): void {
     this.clubId = this.route.snapshot.paramMap.get('id') || '';
-    this.initForms();
+    this.initForm();
     this.carregarClube();
   }
 
-  initForms(): void {
-    this.accountForm = this.fb.group({
-      nomeCompleto: ['', Validators.required], // Nome do usu·rio atrelado ao clube
+  initForm(): void {
+    this.editForm = this.fb.group({
+      nomeCompleto: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      novaSenha: ['']
-    });
-    this.profileForm = this.fb.group({
+      novaSenha: [''],
       nome: ['', Validators.required],
       anoFundacao: [0],
       cidadeEstado: [''],
       ligaCompeticao: ['']
     });
+  }
+
+  getHeaders() {
+    const token = localStorage.getItem('accessToken') || '';
+    return {
+      headers: new HttpHeaders({
+        'Authorization': `Bearer ${token}`
+      })
+    };
   }
 
   carregarClube(): void {
@@ -148,7 +153,7 @@ export class AdminClubEditComponent implements OnInit {
         if (res.ok) {
           this.club = res.dados;
           
-          this.profileForm.patchValue({
+          this.editForm.patchValue({
             nome: this.club.nome,
             anoFundacao: this.club.anoFundacao,
             cidadeEstado: this.club.cidadeEstado,
@@ -156,10 +161,10 @@ export class AdminClubEditComponent implements OnInit {
           });
 
           if (this.club.usuarioId) {
-            this.http.get<any>(`${API_URL}/Usuarios/${this.club.usuarioId}`).subscribe({
+            this.http.get<any>(`${API_URL}/Usuarios/${this.club.usuarioId}`, this.getHeaders()).subscribe({
               next: (resUser) => {
                 if (resUser.ok) {
-                  this.accountForm.patchValue({
+                  this.editForm.patchValue({
                     nomeCompleto: resUser.dados.nomeCompleto,
                     email: resUser.dados.email
                   });
@@ -183,57 +188,68 @@ export class AdminClubEditComponent implements OnInit {
     });
   }
 
-  salvarConta(): void {
-    if (this.accountForm.invalid || !this.club?.usuarioId) return;
+  salvarTudo(): void {
+    if (this.editForm.invalid || !this.club?.usuarioId) return;
     
+    this.isSaving = true;
+    const formVal = this.editForm.value;
     const usuarioId = this.club.usuarioId;
-    const formVal = this.accountForm.value;
     
-    const putData = {
+    // 1. Atualizar Conta (Nome, E-mail)
+    const contaPayload = {
       nomeCompleto: formVal.nomeCompleto,
       email: formVal.email,
       perfilId: 2, // Perfil de Clube = 2
       ativo: true
     };
-    
-    this.http.put<any>(`${API_URL}/Usuarios/${usuarioId}`, putData).subscribe({
-      next: (res) => {
-        if (res.ok) {
-          if (formVal.novaSenha && formVal.novaSenha.trim().length > 0) {
-            this.http.put<any>(`${API_URL}/Usuarios/${usuarioId}/senha`, { novaSenha: formVal.novaSenha }).subscribe({
-              next: () => alert('Conta e senha atualizadas com sucesso!'),
-              error: () => alert('Conta atualizada, mas erro ao mudar a senha.')
-            });
-          } else {
-            alert('Conta atualizada com sucesso!');
-          }
-        }
-      },
-      error: (err) => alert('Erro ao atualizar a conta: ' + err.message)
-    });
-  }
 
-  salvarPerfil(): void {
-    if (this.profileForm.invalid) return;
-    const formVal = this.profileForm.value;
-    
-    this.clubService.updateProfile(this.clubId, {
+    const contaReq = this.http.put<any>(`${API_URL}/Usuarios/${usuarioId}`, contaPayload, this.getHeaders()).pipe(
+      catchError(err => of({ error: true, msg: 'Erro na conta: ' + err.message }))
+    );
+
+    // 2. Atualizar Perfil do Clube
+    const profileReq = this.clubService.updateProfile(this.clubId, {
+      clubeId: this.clubId,
       nome: formVal.nome,
       anoFundacao: formVal.anoFundacao,
       cidadeEstado: formVal.cidadeEstado,
       ligaCompeticao: formVal.ligaCompeticao,
-      contato: this.club.contato || '',
-      estadioPrincipal: this.club.estadioPrincipal || '',
-      breveHistoria: this.club.breveHistoria || ''
-    }).subscribe({
-      next: (res: any) => {
-        if (res.ok) {
-          alert('Perfil do clube atualizado com sucesso!');
-        } else {
-          alert('Erro ao atualizar perfil do clube.');
-        }
-      },
-      error: () => alert('Erro na comunicaÁ„o com a API.')
+      breveHistoria: this.club.breveHistoria || '',
+      caminhoEscudo: this.club.caminhoEscudo || ''
+    }).pipe(
+      catchError(err => of({ error: true, msg: 'Erro no perfil do clube: ' + err.message }))
+    );
+
+    // Dispara as 2 chamadas em paralelo
+    forkJoin([contaReq, profileReq]).subscribe(([resConta, resProfile]: [any, any]) => {
+      let errors = [];
+      if (resConta?.error) errors.push(resConta.msg);
+      if (resProfile?.error) errors.push(resProfile.msg);
+
+      if (errors.length > 0) {
+        alert('Ocorreram erros:\n' + errors.join('\n'));
+        this.isSaving = false;
+        return;
+      }
+
+      // Se passou por tudo, muda a senha se necess√°rio
+      if (formVal.novaSenha && formVal.novaSenha.trim().length > 0) {
+        this.http.put<any>(`${API_URL}/Usuarios/${usuarioId}/senha`, { novaSenha: formVal.novaSenha }, this.getHeaders()).subscribe({
+          next: () => {
+            alert('Clube salvo com sucesso! (Incluindo nova senha)');
+            this.isSaving = false;
+            this.voltar();
+          },
+          error: () => {
+            alert('Dados salvos, mas houve um erro ao mudar a senha.');
+            this.isSaving = false;
+          }
+        });
+      } else {
+        alert('Clube salvo com sucesso!');
+        this.isSaving = false;
+        this.voltar();
+      }
     });
   }
 
@@ -241,5 +257,3 @@ export class AdminClubEditComponent implements OnInit {
     this.router.navigate(['/admin/clubs']);
   }
 }
-
-

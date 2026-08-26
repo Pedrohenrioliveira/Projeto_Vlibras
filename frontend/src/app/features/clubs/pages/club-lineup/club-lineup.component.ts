@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ClubProfileService } from '../../services/club-profile.service';
-import { ClubRequestService, ClubRequestForClub } from '../../../club-requests/services/club-request.service';
+import { PlayerApiService } from '../../../../core/infrastructure/api/player-api.service';
 
 export interface LineupPlayer {
   id: string;
@@ -27,13 +27,12 @@ export interface ClubLineupData {
 })
 export class ClubLineupComponent implements OnInit {
   clubId = '';
+  clubName = '';
   loading = true;
   saving = false;
   
-  // Available players to pick from (Approved requests)
   availablePlayers: LineupPlayer[] = [];
   
-  // The current lineup state
   lineup: ClubLineupData = {
     formation: '4-3-3',
     titulares: {
@@ -43,22 +42,20 @@ export class ClubLineupComponent implements OnInit {
     reservas: []
   };
 
-  // 1 to 11 slots for 4-3-3
   slots = [
-    { index: 9, pos: 'ATA', label: 'Ponta Esq' }, // top left
-    { index: 10, pos: 'ATA', label: 'Centroavante' }, // top center
-    { index: 11, pos: 'ATA', label: 'Ponta Dir' }, // top right
-    { index: 6, pos: 'MEI', label: 'Meia Esq' }, // mid left
-    { index: 7, pos: 'VOL', label: 'Volante' }, // mid center
-    { index: 8, pos: 'MEI', label: 'Meia Dir' }, // mid right
-    { index: 2, pos: 'LAT', label: 'Lat Esq' }, // bot left
-    { index: 3, pos: 'ZAG', label: 'Zagueiro' }, // bot mid left
-    { index: 4, pos: 'ZAG', label: 'Zagueiro' }, // bot mid right
-    { index: 5, pos: 'LAT', label: 'Lat Dir' }, // bot right
-    { index: 1, pos: 'GOL', label: 'Goleiro' } // very bottom center
+    { index: 9, pos: 'ATA', label: 'Ponta Esq' },
+    { index: 10, pos: 'ATA', label: 'Centroavante' },
+    { index: 11, pos: 'ATA', label: 'Ponta Dir' },
+    { index: 6, pos: 'MEI', label: 'Meia Esq' },
+    { index: 7, pos: 'VOL', label: 'Volante' },
+    { index: 8, pos: 'MEI', label: 'Meia Dir' },
+    { index: 2, pos: 'LAT', label: 'Lat Esq' },
+    { index: 3, pos: 'ZAG', label: 'Zagueiro' },
+    { index: 4, pos: 'ZAG', label: 'Zagueiro' },
+    { index: 5, pos: 'LAT', label: 'Lat Dir' },
+    { index: 1, pos: 'GOL', label: 'Goleiro' }
   ];
 
-  // UI state for modal
   showPlayerModal = false;
   selectingSlotIndex: number | null = null;
   selectingForBench = false;
@@ -66,7 +63,7 @@ export class ClubLineupComponent implements OnInit {
 
   constructor(
     private profileService: ClubProfileService,
-    private requestService: ClubRequestService
+    private playerApi: PlayerApiService
   ) {}
 
   ngOnInit(): void {
@@ -79,74 +76,73 @@ export class ClubLineupComponent implements OnInit {
   loadData(): void {
     this.loading = true;
     
-    // 1. Fetch club players (approved requests)
-    this.requestService.getRequestsForClub(this.clubId).subscribe({
+    // 1. Fetch club details to get name
+    this.profileService.getProfile(this.clubId).subscribe({
       next: (res: any) => {
         if (res.ok && res.dados) {
-          // Status 2 = Aceita
-          const approved = res.dados.filter((r: any) => r.status === 2);
-          this.availablePlayers = approved.map((r: any) => ({
-            id: r.jogadorId,
-            name: r.nomeJogador || 'Jogador',
-            photoUrl: r.caminhoFotoJogador || '',
-            position: 'ATA', // Mock position since it's not in the request view yet
-            overall: 70 + Math.floor(Math.random() * 20) // Mock overall
-          }));
+          this.clubName = res.dados.nome;
+
+          // 2. Fetch players for this club
+          this.playerApi.getPlayers(1, 1000).subscribe({
+            next: (data) => {
+              const myPlayers = data.filter(p => p.nomeClube === this.clubName);
+              
+              this.availablePlayers = myPlayers.map(p => ({
+                id: p.id,
+                name: p.nomeCompleto,
+                photoUrl: p.caminhoFoto || '',
+                position: this.getPosicaoNome(p.posicaoPrincipal),
+                overall: 75
+              }));
+
+              // 3. Fetch saved lineup
+              this.profileService.getEscalacao(this.clubId).subscribe({
+                next: (escRes) => {
+                  if (escRes.ok && escRes.dados && escRes.dados !== '{}') {
+                    try {
+                      const parsed = JSON.parse(escRes.dados);
+                      if (parsed.titulares) {
+                        this.lineup = parsed;
+                      }
+                    } catch (e) {
+                      console.error('Error parsing escalacao', e);
+                    }
+                  }
+                  this.loading = false;
+                },
+                error: () => this.loading = false
+              });
+            },
+            error: () => this.loading = false
+          });
+        } else {
+          this.loading = false;
         }
-        
-        // 2. Fetch saved lineup
-        this.profileService.getEscalacao(this.clubId).subscribe({
-          next: (escRes) => {
-            if (escRes.ok && escRes.dados && escRes.dados !== '{}') {
-              try {
-                const parsed = JSON.parse(escRes.dados);
-                if (parsed.titulares) {
-                  this.lineup = parsed;
-                }
-              } catch (e) {
-                console.error('Error parsing escalacao', e);
-              }
-            }
-            this.loading = false;
-          },
-          error: () => {
-            this.loading = false;
-          }
-        });
       },
-      error: () => {
-        this.loading = false;
-      }
+      error: () => this.loading = false
     });
   }
 
-  saveLineup(): void {
-    this.saving = true;
-    const jsonStr = JSON.stringify(this.lineup);
-    this.profileService.updateEscalacao(this.clubId, jsonStr).subscribe({
-      next: (res) => {
-        this.saving = false;
-        alert('Escalação salva com sucesso!');
-      },
-      error: () => {
-        this.saving = false;
-        alert('Erro ao salvar escalação.');
-      }
-    });
+  getPosicaoNome(idPosicao: number): string {
+    const posicoes: Record<number, string> = {
+      1: 'GOL', 2: 'LD', 3: 'ZAG', 4: 'LE', 5: 'VOL',
+      6: 'MEI', 7: 'PD', 8: 'ATA'
+    };
+    return posicoes[idPosicao] || 'ATA';
   }
 
   openPlayerSelection(slotIndex: number): void {
     this.selectingSlotIndex = slotIndex;
     this.selectingForBench = false;
-    this.showPlayerModal = true;
     this.searchQuery = '';
+    this.showPlayerModal = true;
   }
 
   openBenchSelection(): void {
     this.selectingSlotIndex = null;
     this.selectingForBench = true;
-    this.showPlayerModal = true;
     this.searchQuery = '';
+    this.showPlayerModal = true;
   }
 
   closeModal(): void {
@@ -154,23 +150,22 @@ export class ClubLineupComponent implements OnInit {
   }
 
   get filteredPlayers(): LineupPlayer[] {
-    // Exclude players already in the lineup (optional, but good UX)
-    const inLineupIds = new Set<string>();
+    const query = this.searchQuery.toLowerCase();
     
+    // Filter out players already in the lineup (titulares or reservas)
+    const activeIds = new Set<string>();
     Object.values(this.lineup.titulares).forEach(p => {
-      if (p) inLineupIds.add(p.id);
+      if (p) activeIds.add(p.id);
     });
-    
-    this.lineup.reservas.forEach(p => {
-      if (p) inLineupIds.add(p.id);
-    });
+    this.lineup.reservas.forEach(p => activeIds.add(p.id));
 
-    return this.availablePlayers.filter(p => {
-      if (inLineupIds.has(p.id)) return false;
-      
-      if (!this.searchQuery) return true;
-      return p.name.toLowerCase().includes(this.searchQuery.toLowerCase());
-    });
+    return this.availablePlayers.filter(p => 
+      !activeIds.has(p.id) && p.name.toLowerCase().includes(query)
+    );
+  }
+
+  handleImageError(player: LineupPlayer): void {
+    player.photoUrl = 'assets/default-avatar.png';
   }
 
   selectPlayer(player: LineupPlayer): void {
@@ -182,14 +177,32 @@ export class ClubLineupComponent implements OnInit {
     this.closeModal();
   }
 
-  removePlayer(slotIndex: number, event: Event): void {
-    event.stopPropagation();
+  removePlayer(slotIndex: number, event?: Event): void {
+    if (event) event.stopPropagation();
     this.lineup.titulares[slotIndex] = null;
   }
 
-  handleImageError(player: any): void { if(player) player.photoUrl = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NCIgaGVpZ2h0PSI0NCIgdmlld0JveD0iMCAwIDI0IDI0Ij48Y2lyY2xlIGN4PSIxMiIgY3k9IjgiIHI9IjQiIGZpbGw9IiM1NTUiLz48cGF0aCBkPSJNMTIgMTRjLTQuNDIgMC04IDMuNTgtOCA4aDE2YzAtNC40Mi0zLjU4LTgtOC04eiIgZmlsbD0iIzU1NSIvPjwvc3ZnPg=='; } 
-
   removeBenchPlayer(index: number): void {
     this.lineup.reservas.splice(index, 1);
+  }
+
+  saveLineup(): void {
+    this.saving = true;
+    const jsonStr = JSON.stringify(this.lineup);
+    
+    this.profileService.updateEscalacao(this.clubId, jsonStr).subscribe({
+      next: (res) => {
+        if (res.ok) {
+          alert('Escalação salva com sucesso!');
+        } else {
+          alert('Erro ao salvar: ' + res.mensagem);
+        }
+        this.saving = false;
+      },
+      error: () => {
+        alert('Falha na conexão ao tentar salvar escalação.');
+        this.saving = false;
+      }
+    });
   }
 }

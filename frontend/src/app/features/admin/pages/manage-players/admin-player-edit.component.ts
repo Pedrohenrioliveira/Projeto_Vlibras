@@ -3,7 +3,9 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { PlayerProfileService } from '../../../players/services/player-profile.service';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 const API_URL = 'http://localhost:5000/api';
 
 @Component({
@@ -23,12 +25,12 @@ const API_URL = 'http://localhost:5000/api';
       <div class="loading-state" *ngIf="loading">Carregando dados...</div>
       <div class="error-banner" *ngIf="errorMessage">{{ errorMessage }}</div>
       
-      <div class="form-grid" *ngIf="!loading && player">
-        
-        <!-- DADOS DA CONTA -->
-        <div class="form-card">
-          <h2 class="card-title">Dados da Conta (Sistema)</h2>
-          <form [formGroup]="accountForm" (ngSubmit)="salvarConta()">
+      <form [formGroup]="editForm" (ngSubmit)="salvarTudo()" *ngIf="!loading && player">
+        <div class="form-grid">
+          
+          <!-- DADOS DA CONTA -->
+          <div class="form-card">
+            <h2 class="card-title">Dados da Conta (Sistema)</h2>
             <div class="form-group">
               <label>Nome Completo</label>
               <input type="text" formControlName="nomeCompleto" class="form-control">
@@ -41,18 +43,14 @@ const API_URL = 'http://localhost:5000/api';
             <hr class="divider">
             <h3 class="card-subtitle">Redefinir Senha</h3>
             <div class="form-group">
-              <label>Nova Senha (deixe em branco para não alterar)</label>
+              <label>Nova Senha (deixe em branco para nÃ£o alterar)</label>
               <input type="password" formControlName="novaSenha" class="form-control" placeholder="Nova senha...">
             </div>
-            
-            <button type="submit" class="admin-btn admin-btn-primary mt-3" [disabled]="accountForm.invalid">Salvar Conta</button>
-          </form>
-        </div>
+          </div>
 
-        <!-- DADOS DO PERFIL -->
-        <div class="form-card">
-          <h2 class="card-title">Dados do Perfil Físico/Técnico</h2>
-          <form [formGroup]="profileForm" (ngSubmit)="salvarPerfil()">
+          <!-- DADOS DO PERFIL -->
+          <div class="form-card">
+            <h2 class="card-title">Dados do Perfil FÃ­sico/TÃ©cnico</h2>
             <div class="form-group">
               <label>Data de Nascimento</label>
               <input type="date" formControlName="dataNascimento" class="form-control">
@@ -66,14 +64,19 @@ const API_URL = 'http://localhost:5000/api';
               <input type="number" formControlName="peso" class="form-control">
             </div>
             <div class="form-group">
-              <label>Posição Principal (1 a 11)</label>
+              <label>PosiÃ§Ã£o Principal (1 a 11)</label>
               <input type="number" formControlName="posicaoPrincipal" class="form-control">
             </div>
-            
-            <button type="submit" class="admin-btn admin-btn-primary mt-3" [disabled]="profileForm.invalid">Salvar Perfil</button>
-          </form>
+          </div>
         </div>
-      </div>
+
+        <div class="footer-actions">
+          <button type="submit" class="admin-btn admin-btn-primary" [disabled]="editForm.invalid || isSaving">
+            <span *ngIf="!isSaving">Salvar AlteraÃ§Ãµes</span>
+            <span *ngIf="isSaving">Salvando...</span>
+          </button>
+        </div>
+      </form>
     </div>
   `,
   styles: [`
@@ -81,10 +84,8 @@ const API_URL = 'http://localhost:5000/api';
     .header-section { margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center; }
     .page-title { font-size: 24px; font-weight: 700; color: #1E293B; margin: 0 0 4px 0; }
     .page-subtitle { color: #64748B; margin: 0; font-size: 14px; }
-    .btn-voltar { background: #E2E8F0; color: #475569; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .btn-voltar:hover { background: #CBD5E1; }
     
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
     @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
     
     .form-card { background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
@@ -97,11 +98,8 @@ const API_URL = 'http://localhost:5000/api';
     .form-control { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #CBD5E1; background: #F8FAFC; outline: none; transition: all 0.2s; }
     .form-control:focus { border-color: #3B82F6; background: white; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
     
-    .btn-primary { width: 100%; background: #3B82F6; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-    .btn-primary:hover { background: #2563EB; }
-    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .footer-actions { display: flex; justify-content: flex-end; padding-top: 16px; border-top: 1px solid #E2E8F0; }
     
-    .mt-3 { margin-top: 16px; }
     .loading-state { padding: 40px; text-align: center; color: #64748B; font-weight: 500; }
     .error-banner { background: #FEE2E2; color: #EF4444; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-weight: 500; }
   `]
@@ -116,24 +114,22 @@ export class AdminPlayerEditComponent implements OnInit {
   public playerId = '';
   public player: any = null;
   public loading = true;
+  public isSaving = false;
   public errorMessage: string | null = null;
   
-  public accountForm!: FormGroup;
-  public profileForm!: FormGroup;
+  public editForm!: FormGroup;
 
   ngOnInit(): void {
     this.playerId = this.route.snapshot.paramMap.get('id') || '';
-    this.initForms();
+    this.initForm();
     this.carregarJogador();
   }
 
-  initForms(): void {
-    this.accountForm = this.fb.group({
+  initForm(): void {
+    this.editForm = this.fb.group({
       nomeCompleto: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      novaSenha: ['']
-    });
-    this.profileForm = this.fb.group({
+      novaSenha: [''],
       dataNascimento: [''],
       altura: [0],
       peso: [0],
@@ -148,20 +144,18 @@ export class AdminPlayerEditComponent implements OnInit {
         if (res.ok) {
           this.player = res.dados;
           
-          // Preencher formulário de perfil físico
-          this.profileForm.patchValue({
+          this.editForm.patchValue({
             dataNascimento: this.player.dataNascimento ? new Date(this.player.dataNascimento).toISOString().split('T')[0] : '',
             altura: this.player.altura,
             peso: this.player.peso,
             posicaoPrincipal: this.player.posicaoPrincipal
           });
 
-          // Buscar dados da conta (Email, etc) usando o usuarioId
           if (this.player.usuarioId) {
-            this.http.get<any>(`${API_URL}/Usuarios/${this.player.usuarioId}`).subscribe({
+            this.http.get<any>(`${API_URL}/Usuarios/${this.player.usuarioId}`, this.getHeaders()).subscribe({
               next: (resUser) => {
                 if (resUser.ok) {
-                  this.accountForm.patchValue({
+                  this.editForm.patchValue({
                     nomeCompleto: resUser.dados.nomeCompleto,
                     email: resUser.dados.email
                   });
@@ -171,7 +165,7 @@ export class AdminPlayerEditComponent implements OnInit {
               error: () => { this.loading = false; }
             });
           } else {
-            this.loading = false; // Se por acaso não veio usuarioId
+            this.loading = false;
           }
         } else {
           this.errorMessage = res.mensagem;
@@ -185,60 +179,85 @@ export class AdminPlayerEditComponent implements OnInit {
     });
   }
 
-  salvarConta(): void {
-    if (this.accountForm.invalid || !this.player?.usuarioId) return;
-    
-    const usuarioId = this.player.usuarioId;
-    const formVal = this.accountForm.value;
-    
-    // 1. Atualizar Nome e E-mail
-    const putData = {
-      nomeCompleto: formVal.nomeCompleto,
-      email: formVal.email,
-      perfilId: 3, // Perfil de jogador = 3
-      ativo: true
+  getHeaders() {
+    const token = localStorage.getItem('accessToken') || '';
+    return {
+      headers: new HttpHeaders({
+        'Authorization': `Bearer ${token}`
+      })
     };
-    
-    this.http.put<any>(`${API_URL}/Usuarios/${usuarioId}`, putData).subscribe({
-      next: (res) => {
-        if (res.ok) {
-          // 2. Se digitou senha nova, atualiza
-          if (formVal.novaSenha && formVal.novaSenha.trim().length > 0) {
-            this.http.put<any>(`${API_URL}/Usuarios/${usuarioId}/senha`, { novaSenha: formVal.novaSenha }).subscribe({
-              next: () => alert('Conta e senha atualizadas com sucesso!'),
-              error: () => alert('Conta atualizada, mas erro ao mudar a senha.')
-            });
-          } else {
-            alert('Conta atualizada com sucesso!');
-          }
-        }
-      },
-      error: (err) => alert('Erro ao atualizar a conta: ' + err.message)
-    });
   }
 
-  salvarPerfil(): void {
-    if (this.profileForm.invalid) return;
-    const formVal = this.profileForm.value;
-    // O backend espera propriedades separadas para updatePhysicalData, mas vamos mandar o básico que ele tem no updatePhysical
-    this.playerService.updatePhysicalData(this.playerId, {
-      pePreferencial: this.player.pePreferencial || 1, // mantém o que estava
+  salvarTudo(): void {
+    if (this.editForm.invalid || !this.player?.usuarioId) return;
+    
+    this.isSaving = true;
+    const formVal = this.editForm.value;
+    const usuarioId = this.player.usuarioId;
+    
+    // 1. Atualizar Conta (Nome, E-mail)
+    const contaPayload = {
+      nomeCompleto: formVal.nomeCompleto,
+      email: formVal.email,
+      perfilId: 3, 
+      ativo: true
+    };
+
+    const contaReq = this.http.put<any>(`${API_URL}/Usuarios/${usuarioId}`, contaPayload, this.getHeaders()).pipe(
+      catchError(err => of({ error: true, msg: 'Erro na conta: ' + err.message }))
+    );
+
+    // 2. Atualizar Dados Pessoais do Perfil (Nome sincronizado, DataNascimento)
+    const personalReq = this.playerService.updatePersonalData(this.playerId, {
+      nomeCompleto: formVal.nomeCompleto,
+      dataNascimento: formVal.dataNascimento,
+      bioHistorico: this.player.bioHistorico || ''
+    }).pipe(
+      catchError(err => of({ error: true, msg: 'Erro nos dados pessoais: ' + err.message }))
+    );
+
+    // 3. Atualizar Dados FÃ­sicos do Perfil
+    const physicalReq = this.playerService.updatePhysicalData(this.playerId, {
+      pePreferencial: this.player.pePreferencial || 1,
       altura: formVal.altura,
       peso: formVal.peso,
       posicaoPrincipal: formVal.posicaoPrincipal,
       posicaoSecundaria: this.player.posicaoSecundaria
-    }).subscribe({
-      next: (res: any) => {
-        if (res.ok) {
-          // E os dados pessoais
-          this.playerService.updatePersonalData(this.playerId, {
-             nomeCompleto: this.accountForm.value.nomeCompleto, // sincroniza com o nome
-             dataNascimento: formVal.dataNascimento,
-             bioHistorico: this.player.bioHistorico || ''
-          }).subscribe(() => alert('Perfil atualizado com sucesso!'));
-        }
-      },
-      error: () => alert('Erro ao atualizar o perfil físico.')
+    }).pipe(
+      catchError(err => of({ error: true, msg: 'Erro nos dados fÃ­sicos: ' + err.message }))
+    );
+
+    // Dispara as 3 chamadas em paralelo
+    forkJoin([contaReq, personalReq, physicalReq]).subscribe(([resConta, resPersonal, resPhysical]: [any, any, any]) => {
+      let errors = [];
+      if (resConta?.error) errors.push(resConta.msg);
+      if (resPersonal?.error) errors.push(resPersonal.msg);
+      if (resPhysical?.error) errors.push(resPhysical.msg);
+
+      if (errors.length > 0) {
+        alert('Ocorreram erros:\n' + errors.join('\n'));
+        this.isSaving = false;
+        return;
+      }
+
+      // Se passou por tudo, muda a senha se necessÃ¡rio
+      if (formVal.novaSenha && formVal.novaSenha.trim().length > 0) {
+        this.http.put<any>(`${API_URL}/Usuarios/${usuarioId}/senha`, { novaSenha: formVal.novaSenha }, this.getHeaders()).subscribe({
+          next: () => {
+            alert('Jogador salvo com sucesso! (Incluindo nova senha)');
+            this.isSaving = false;
+            this.voltar();
+          },
+          error: () => {
+            alert('Dados salvos, mas houve um erro ao mudar a senha.');
+            this.isSaving = false;
+          }
+        });
+      } else {
+        alert('Jogador salvo com sucesso!');
+        this.isSaving = false;
+        this.voltar();
+      }
     });
   }
 
@@ -246,6 +265,3 @@ export class AdminPlayerEditComponent implements OnInit {
     this.router.navigate(['/admin/players']);
   }
 }
-
-
-

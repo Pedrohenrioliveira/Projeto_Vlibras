@@ -1,15 +1,15 @@
-<div class="tournament-details-container">
+﻿<div class="tournament-details-container">
   <div class="page-header">
     <h1 class="page-title">Detalhes do Campeonato</h1>
   </div>
 
   <div class="tabs">
-    <button class="tab-btn" [class.active]="viewMode === 'tabela'" (click)="viewMode = 'tabela'">Classificação</button>
-    <button class="tab-btn" [class.active]="viewMode === 'calendario'" (click)="viewMode = 'calendario'">Calendário</button>
-    <button class="tab-btn" *ngIf="isAdmin" [class.active]="viewMode === 'inscricoes'" (click)="viewMode = 'inscricoes'">Inscrições Pendentes</button>
+    <button class="tab-btn" [class.active]="viewMode === 'tabela'" (click)="viewMode = 'tabela'">ClassificaÃ§Ã£o</button>
+    <button class="tab-btn" [class.active]="viewMode === 'calendario'" (click)="viewMode = 'calendario'">CalendÃ¡rio</button>
+    <button class="tab-btn" *ngIf="isAdmin" [class.active]="viewMode === 'inscricoes'" (click)="viewMode = 'inscricoes'">InscriÃ§Ãµes Pendentes</button>
   </div>
 
-  <!-- Tabela de Classificação -->
+  <!-- Tabela de ClassificaÃ§Ã£o -->
   <div class="content-section" *ngIf="viewMode === 'tabela'">
     <div class="table-card light-card">
       <table class="standings-table">
@@ -25,12 +25,12 @@
             <th>GP</th>
             <th>GC</th>
             <th>SG</th>
-            <th *ngIf="isAdmin">Ações</th>
+            <th *ngIf="isAdmin">AÃ§Ãµes</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let row of classificacao; let i = index">
-            <td class="pos-col">{{ i + 1 }}º</td>
+            <td class="pos-col">{{ i + 1 }}Âº</td>
             <td class="club-col">
               <div class="club-info" style="display: flex; align-items: center; gap: 10px;">
                 <img *ngIf="row.caminhoEscudo" [src]="getFullImageUrl(row.caminhoEscudo)" alt="Escudo" class="club-shield" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
@@ -53,14 +53,14 @@
             </td>
           </tr>
           <tr *ngIf="classificacao.length === 0">
-            <td colspan="11" class="empty-state">Tabela ainda não iniciada.</td>
+            <td colspan="11" class="empty-state">Tabela ainda nÃ£o iniciada.</td>
           </tr>
         </tbody>
       </table>
     </div>
   </div>
 
-  <!-- Calendário de Partidas -->
+  <!-- CalendÃ¡rio de Partidas -->
   <div class="content-section" *ngIf="viewMode === 'calendario'">
     <div class="mb-4" *ngIf="isAdmin">
       <button class="admin-btn admin-btn-success" (click)="abrirModalAgendar()">
@@ -96,7 +96,7 @@
 
           <div class="match-actions" *ngIf="isAdmin">
             <button class="action-btn dark-btn btn-sm" (click)="lancarPlacar(partida.id)" *ngIf="partida.status !== 3">
-              Lançar Placar
+              LanÃ§ar Placar
             </button>
             <span class="status-badge closed" *ngIf="partida.status === 3">Finalizada</span>
           </div>
@@ -114,24 +114,24 @@
     </div>
   </div>
 
-  <!-- Inscrições Pendentes (Admin) -->
+  <!-- InscriÃ§Ãµes Pendentes (Admin) -->
   <div class="content-section" *ngIf="viewMode === 'inscricoes'">
     <div class="table-card light-card">
       <table class="standings-table">
         <thead>
           <tr>
-            <th>Data Solicitação</th>
+            <th>Data SolicitaÃ§Ã£o</th>
             <th>Clube</th>
             <th>Aceitou Termos</th>
             <th>Status</th>
-            <th>Ações</th>
+            <th>AÃ§Ãµes</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let inscricao of inscricoes">
             <td>{{ inscricao.dataSolicitacao | date:'dd/MM/yyyy HH:mm' }}</td>
             <td><strong>{{ inscricao.nomeClube }}</strong></td>
-            <td>{{ inscricao.aceitouRegulamento ? 'Sim ' : 'Não ' }} <i [ngClass]="inscricao.aceitouRegulamento ? 'fas fa-check' : 'fas fa-times'"></i></td>
+            <td>{{ inscricao.aceitouRegulamento ? 'Sim ' : 'NÃ£o ' }} <i [ngClass]="inscricao.aceitouRegulamento ? 'fas fa-check' : 'fas fa-times'"></i></td>
             <td>
               <span class="status-badge" [ngClass]="{'warning': inscricao.status === 1, 'success': inscricao.status === 2, 'closed': inscricao.status === 3}">
                 {{ inscricao.status === 1 ? 'Pendente' : (inscricao.status === 2 ? 'Aprovada' : 'Rejeitada') }}
@@ -144,7 +144,7 @@
             </td>
           </tr>
           <tr *ngIf="inscricoes.length === 0">
-            <td colspan="5" class="empty-state">Nenhuma inscrição encontrada.</td>
+            <td colspan="5" class="empty-state">Nenhuma inscriÃ§Ã£o encontrada.</td>
           </tr>
         </tbody>
       </table>
@@ -160,7 +160,7 @@
       </div>
 
       <div class="form-group mb-3">
-        <label>Número da Rodada</label>
+        <label>NÃºmero da Rodada</label>
         <input type="number" class="form-control" [(ngModel)]="novaPartida.numeroRodada" min="1">
       </div>
 
@@ -187,7 +187,7 @@
 
       <div class="form-group mb-4">
         <label>Local do Jogo</label>
-        <input type="text" class="form-control" [(ngModel)]="novaPartida.local" placeholder="Ex: Campo do Marão">
+        <input type="text" class="form-control" [(ngModel)]="novaPartida.local" placeholder="Ex: Campo do MarÃ£o">
       </div>
 
       <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px;">
@@ -197,11 +197,11 @@
     </div>
   </div>
 
-  <!-- Modal Editar Classificação -->
+  <!-- Modal Editar ClassificaÃ§Ã£o -->
   <div class="modal-backdrop" *ngIf="showClassificacaoModal && classificacaoEdicao">
     <div class="modal-content light-card" style="max-width: 500px;">
       <div class="mb-4" style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 class="t-title">Editar Classificação: {{ classificacaoEdicao.clubeNome }}</h3>
+        <h3 class="t-title">Editar ClassificaÃ§Ã£o: {{ classificacaoEdicao.clubeNome }}</h3>
         <button style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);" (click)="fecharModalClassificacao()"><i class="fas fa-times"></i></button>
       </div>
 
@@ -215,7 +215,7 @@
           <input type="number" class="form-control" [(ngModel)]="classificacaoEdicao.partidasJogadas">
         </div>
         <div class="form-group">
-          <label>Vitórias (V)</label>
+          <label>VitÃ³rias (V)</label>
           <input type="number" class="form-control" [(ngModel)]="classificacaoEdicao.vitorias">
         </div>
         <div class="form-group">
@@ -227,7 +227,7 @@
           <input type="number" class="form-control" [(ngModel)]="classificacaoEdicao.derrotas">
         </div>
         <div class="form-group">
-          <label>Gols Pró (GP)</label>
+          <label>Gols PrÃ³ (GP)</label>
           <input type="number" class="form-control" [(ngModel)]="classificacaoEdicao.golsPro">
         </div>
         <div class="form-group">
@@ -243,11 +243,11 @@
     </div>
   </div>
 
-  <!-- Modal de Análise (Omitido para focar no resto se necessário, ou incluido) -->
+  <!-- Modal de AnÃ¡lise (Omitido para focar no resto se necessÃ¡rio, ou incluido) -->
   <div class="modal-backdrop" *ngIf="showAnaliseModal && inscricaoEmAnalise">
     <div class="modal-content light-card" style="max-width: 600px;">
       <div style="display: flex; justify-content: space-between; align-items: center;" class="mb-4">
-        <h3 class="t-title">Análise de Inscrição</h3>
+        <h3 class="t-title">AnÃ¡lise de InscriÃ§Ã£o</h3>
         <button style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);" (click)="fecharModalAnalise()"><i class="fas fa-times"></i></button>
       </div>
 
@@ -258,22 +258,22 @@
         </div>
         <div>
           <h4 style="margin: 0; font-size: 1.2rem;">{{ inscricaoEmAnalise.nomeClube }}</h4>
-          <span style="font-size: 0.9rem; color: #666;">Data da solicitação: {{ inscricaoEmAnalise.dataSolicitacao | date:'dd/MM/yyyy HH:mm' }}</span>
+          <span style="font-size: 0.9rem; color: #666;">Data da solicitaÃ§Ã£o: {{ inscricaoEmAnalise.dataSolicitacao | date:'dd/MM/yyyy HH:mm' }}</span>
         </div>
       </div>
 
       <div class="info-grid mb-4" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; background: #f8f9fa; padding: 15px; border-radius: 8px;">
         <div>
-          <label style="font-size: 0.8rem; color: #666; display: block; margin-bottom: 4px;">Nome do Responsável</label>
-          <strong>{{ inscricaoEmAnalise.nomeResponsavel || 'Não informado' }}</strong>
+          <label style="font-size: 0.8rem; color: #666; display: block; margin-bottom: 4px;">Nome do ResponsÃ¡vel</label>
+          <strong>{{ inscricaoEmAnalise.nomeResponsavel || 'NÃ£o informado' }}</strong>
         </div>
         <div>
           <label style="font-size: 0.8rem; color: #666; display: block; margin-bottom: 4px;">Telefone / WhatsApp</label>
-          <strong>{{ inscricaoEmAnalise.telefoneResponsavel || 'Não informado' }}</strong>
+          <strong>{{ inscricaoEmAnalise.telefoneResponsavel || 'NÃ£o informado' }}</strong>
         </div>
         <div>
           <label style="font-size: 0.8rem; color: #666; display: block; margin-bottom: 4px;">Termo e Regulamento</label>
-          <strong>{{ inscricaoEmAnalise.aceitouRegulamento ? 'Aceito ' : 'Não Aceito ' }}<i [ngClass]="inscricaoEmAnalise.aceitouRegulamento ? 'fas fa-check-circle' : 'fas fa-times-circle'"></i></strong>
+          <strong>{{ inscricaoEmAnalise.aceitouRegulamento ? 'Aceito ' : 'NÃ£o Aceito ' }}<i [ngClass]="inscricaoEmAnalise.aceitouRegulamento ? 'fas fa-check-circle' : 'fas fa-times-circle'"></i></strong>
         </div>
       </div>
 
@@ -306,3 +306,56 @@
   </div>
 
 </div>
+  <!-- Modal LanÃ§ar Placar -->
+  <div class="modal-backdrop" *ngIf="showPlacarModal">
+    <div class="modal-content light-card" style="max-width: 600px;">
+      <div class="mb-4" style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 class="t-title">LanÃ§ar Placar do Jogo</h3>
+        <button style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);" (click)="fecharModalPlacar()"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 15px; text-align: center; align-items: center;" class="mb-4">
+        <div class="form-group">
+          <label>Gols Mandante</label>
+          <input type="number" class="form-control" style="font-size: 24px; text-align: center;" [(ngModel)]="golsMandante" min="0">
+        </div>
+        <div style="font-size: 24px; font-weight: bold; color: var(--text-muted); margin-top: 15px;">X</div>
+        <div class="form-group">
+          <label>Gols Visitante</label>
+          <input type="number" class="form-control" style="font-size: 24px; text-align: center;" [(ngModel)]="golsVisitante" min="0">
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h4 style="font-size: 16px; margin: 0;">EstatÃ­sticas de Jogadores</h4>
+          <button class="action-btn dark-btn btn-sm" (click)="adicionarDesempenho()">+ Adicionar Jogador</button>
+        </div>
+
+        <div *ngFor="let des of desempenhos; let i = index" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: center;">
+          <select class="form-control" [(ngModel)]="des.jogadorId" style="flex: 1;">
+            <option value="">Selecione o jogador...</option>
+            <option *ngFor="let j of todosJogadores" [value]="j.id">{{ j.nomeCompleto }} ({{ j.nomeClube }})</option>
+          </select>
+          <div style="width: 80px;">
+            <label style="font-size: 10px; margin-bottom: 2px; display: block;">Gols</label>
+            <input type="number" class="form-control" [(ngModel)]="des.gols" min="0">
+          </div>
+          <div style="width: 80px;">
+            <label style="font-size: 10px; margin-bottom: 2px; display: block;">Assist.</label>
+            <input type="number" class="form-control" [(ngModel)]="des.assistencias" min="0">
+          </div>
+          <button class="action-btn" style="background-color: #ef4444; color: white; padding: 6px 12px; margin-top: 15px;" (click)="removerDesempenho(i)"><i class="fas fa-trash"></i></button>
+        </div>
+        
+        <div *ngIf="desempenhos.length === 0" class="empty-state" style="padding: 10px; font-size: 14px;">
+          Nenhuma estatÃ­stica individual adicionada.
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button class="action-btn outline-btn" style="width: auto; padding: 12px 24px;" (click)="fecharModalPlacar()">Cancelar</button>
+        <button class="action-btn dark-btn" style="width: auto; padding: 12px 24px;" (click)="salvarPlacarFinal()">Salvar Placar</button>
+      </div>
+    </div>
+  </div>

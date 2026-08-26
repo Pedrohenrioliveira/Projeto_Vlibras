@@ -13,7 +13,7 @@
     
     <!-- HEADER COM CAPA -->
     <div class="profile-header">
-      <div class="cover-bg"></div>
+      <div class="cover-bg" [style.backgroundImage]="club.caminhoCapa ? 'url(' + club.caminhoCapa + ')' : 'linear-gradient(rgba(13,80,60,0.7), rgba(13,80,60,0.8)), url(https://images.unsplash.com/photo-1518605368461-1ee7c532066d?q=80&w=2000&auto=format&fit=crop)'"></div>
       
       <div class="header-main">
         <div class="avatar-box club-avatar">
@@ -31,7 +31,7 @@
         <div class="header-actions">
           <button class="btn-modern outline" *ngIf="!isOwner" (click)="solicitarTeste()" [disabled]="solicitacaoEnviada">
             <i class="fas" [ngClass]="solicitacaoEnviada ? 'fa-clock' : 'fa-file-signature'"></i>
-            {{ solicitacaoEnviada ? 'Solicitação Pendente' : 'Enviar Solicitação' }}
+            {{ solicitacaoEnviada ? 'SolicitaÃ§Ã£o Pendente' : 'Enviar SolicitaÃ§Ã£o' }}
           </button>
           <button class="btn-modern solid" *ngIf="isOwner" (click)="editarPerfil()">
             <i class="fas fa-edit"></i> Editar Perfil
@@ -46,10 +46,10 @@
     <!-- CORPO DO PERFIL -->
     <div class="profile-body">
       
-      <!-- COLUNA LATERAL (Estatísticas e Dados) -->
+      <!-- COLUNA LATERAL (EstatÃ­sticas e Dados) -->
       <aside class="profile-sidebar">
         <div class="sidebar-card">
-          <h3>Estatísticas</h3>
+          <h3>EstatÃ­sticas</h3>
           <div class="stats-grid">
             <div class="stat-block">
               <span class="s-num">{{ postagens.length }}</span>
@@ -57,13 +57,13 @@
             </div>
             <div class="stat-block">
               <span class="s-num">{{ club.titulosOficiais || 0 }}</span>
-              <span class="s-label">Títulos</span>
+              <span class="s-label">TÃ­tulos</span>
             </div>
           </div>
         </div>
 
         <div class="sidebar-card">
-          <h3>Ficha Técnica</h3>
+          <h3>Ficha TÃ©cnica</h3>
           <ul class="tech-list">
             <li>
               <span class="t-icon"><i class="fas fa-trophy"></i></span>
@@ -75,8 +75,8 @@
             <li>
               <span class="t-icon"><i class="fas fa-stadium"></i></span>
               <div class="t-data">
-                <span class="t-title">Estádio</span>
-                <span class="t-val">{{ club.estadioPrincipal || 'Não informado' }}</span>
+                <span class="t-title">EstÃ¡dio</span>
+                <span class="t-val">{{ club.estadioPrincipal || 'NÃ£o informado' }}</span>
               </div>
             </li>
           </ul>
@@ -144,3 +144,6 @@
   }
 
 </div>
+
+
+

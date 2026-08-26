@@ -7,6 +7,7 @@ namespace BaseApi.Application.Jogadores.Commands.AtualizarJogador;
 public record AtualizarJogadorCommand(
     Guid Id,
     string CaminhoFoto,
+    string? CaminhoCapa,
     string NomeCompleto,
     DateTime DataNascimento,
     PePreferencial PePreferencial,

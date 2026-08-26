@@ -1,4 +1,4 @@
-﻿
+
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -22,6 +22,7 @@ export class ClubProfileEditComponent implements OnInit {
   
   profileForm!: FormGroup;
   photoUrl: string = 'assets/default-club.png';
+  capaUrl: string = '';
 
   constructor(
     private fb: FormBuilder,
@@ -38,7 +39,7 @@ export class ClubProfileEditComponent implements OnInit {
     this.profileForm = this.fb.group({
       nome: ['', Validators.required],
       cidadeEstado: ['', Validators.required],
-      contato: [''], // NÃ£o tem no entity Clube nativamente, mas vamos deixar no form
+      contato: [''],
       anoFundacao: ['', Validators.required],
       ligaCompeticao: ['', Validators.required],
       estadioPrincipal: [''],
@@ -53,6 +54,7 @@ export class ClubProfileEditComponent implements OnInit {
         if (res.ok) {
           this.club = res.dados;
           this.photoUrl = this.club.caminhoEscudo || 'assets/default-club.png';
+          this.capaUrl = this.club.caminhoCapa || '';
           
           this.profileForm.patchValue({
             nome: this.club.nome,
@@ -85,6 +87,17 @@ export class ClubProfileEditComponent implements OnInit {
     }
   }
 
+  onCapaSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.capaUrl = reader.result as string;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
   saveData(): void {
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
@@ -94,6 +107,7 @@ export class ClubProfileEditComponent implements OnInit {
     const command = {
       id: this.clubeId,
       caminhoEscudo: this.photoUrl,
+      caminhoCapa: this.capaUrl,
       nome: this.profileForm.value.nome,
       anoFundacao: Number(this.profileForm.value.anoFundacao),
       cidadeEstado: this.profileForm.value.cidadeEstado,

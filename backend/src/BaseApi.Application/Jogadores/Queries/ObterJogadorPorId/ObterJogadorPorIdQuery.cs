@@ -1,4 +1,4 @@
-﻿using BaseApi.Domain.Enums;
+using BaseApi.Domain.Enums;
 using MediatR;
 using System;
 
@@ -10,6 +10,7 @@ public record JogadorDetalheDto(
     Guid Id,
     Guid UsuarioId,
     string CaminhoFoto,
+    string? CaminhoCapa,
     string NomeCompleto,
     DateTime DataNascimento,
     PePreferencial PePreferencial,

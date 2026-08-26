@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using System;
 
 namespace BaseApi.Application.Clubes.Queries.ObterClubePorId;
@@ -14,6 +14,7 @@ public record ClubeDetalheDto(
     string CidadeEstado,
     string LigaCompeticao,
     string? EstadioPrincipal,
+    string? CaminhoCapa,
     string BreveHistoria,
     int TitulosOficiais,
     DateTime CriadoEm,

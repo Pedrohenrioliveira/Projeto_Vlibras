@@ -1,4 +1,4 @@
-﻿import { Component, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -23,6 +23,7 @@ export class PlayerProfileEditComponent implements OnInit {
   personalForm!: FormGroup;
   physicalForm!: FormGroup;
   photoUrl: string = '';
+  capaUrl: string = '';
 
   constructor(
     private fb: FormBuilder,
@@ -59,8 +60,9 @@ export class PlayerProfileEditComponent implements OnInit {
         if (res.ok) {
           this.player = res.dados;
           this.photoUrl = this.player.caminhoFoto;
+          this.capaUrl = this.player.caminhoCapa || '';
           
-          // Preencher formulÃ¡rios
+          // Preencher formula¡rios
           this.personalForm.patchValue({
             nomeCompleto: this.player.nomeCompleto,
             dataNascimento: this.player.dataNascimento ? new Date(this.player.dataNascimento).toISOString().split('T')[0] : '',
@@ -100,7 +102,7 @@ export class PlayerProfileEditComponent implements OnInit {
           alert('Erro: ' + res.mensagem);
         }
       },
-      error: () => alert('Erro na comunicaÃ§Ã£o com a API.')
+      error: () => alert('Erro na comunicacao com a API.')
     });
   }
 
@@ -109,12 +111,12 @@ export class PlayerProfileEditComponent implements OnInit {
     this.profileService.updatePhysicalData(this.jogadorId, this.physicalForm.value).subscribe({
       next: (res) => {
         if (res.ok) {
-          alert('Dados fÃ­sicos atualizados!');
+          alert('Dados fasicos atualizados!');
         } else {
           alert('Erro: ' + res.mensagem);
         }
       },
-      error: () => alert('Erro na comunicaÃ§Ã£o com a API.')
+      error: () => alert('Erro na comunicacao com a API.')
     });
   }
 
@@ -129,7 +131,7 @@ export class PlayerProfileEditComponent implements OnInit {
           alert('Erro: ' + res.mensagem);
         }
       },
-      error: () => alert('Erro na comunicaÃ§Ã£o com a API.')
+      error: () => alert('Erro na comunicacao com a API.')
     });
   }
 
@@ -140,6 +142,44 @@ export class PlayerProfileEditComponent implements OnInit {
       reader.onload = () => {
         const base64String = reader.result as string;
         this.updatePhoto(base64String);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  onCapaSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64String = reader.result as string;
+        this.capaUrl = base64String;
+        
+        // Full update para salvar a capa
+        const updateRequest = {
+            caminhoFoto: this.photoUrl,
+            caminhoCapa: this.capaUrl,
+            nomeCompleto: this.personalForm.value.nomeCompleto,
+            dataNascimento: this.personalForm.value.dataNascimento,
+            pePreferencial: Number(this.physicalForm.value.pePreferencial),
+            altura: Number(this.physicalForm.value.altura),
+            peso: Number(this.physicalForm.value.peso),
+            posicaoPrincipal: Number(this.physicalForm.value.posicaoPrincipal),
+            posicaoSecundaria: this.physicalForm.value.posicaoSecundaria ? Number(this.physicalForm.value.posicaoSecundaria) : null,
+            bioHistorico: this.personalForm.value.bioHistorico || '',
+            clubeId: this.player.clubeId
+        };
+
+        this.profileService.updateFullProfile(this.jogadorId, updateRequest).subscribe({
+          next: (res) => {
+            if (res.ok) {
+              alert('Capa do perfil atualizada!');
+            } else {
+              alert('Erro: ' + res.mensagem);
+            }
+          },
+          error: () => alert('Erro ao atualizar a capa.')
+        });
       };
       reader.readAsDataURL(file);
     }

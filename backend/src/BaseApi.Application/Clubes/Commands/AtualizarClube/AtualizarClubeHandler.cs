@@ -23,6 +23,7 @@ public class AtualizarClubeHandler(IClubeRepositorio repositorio)
         clube.CidadeEstado = command.CidadeEstado.Trim();
         clube.LigaCompeticao = command.LigaCompeticao.Trim();
         clube.EstadioPrincipal = command.EstadioPrincipal?.Trim();
+        clube.CaminhoCapa = command.CaminhoCapa;
         clube.BreveHistoria = command.BreveHistoria.Trim();
         clube.AtualizadoEm = DateTime.UtcNow;
 
